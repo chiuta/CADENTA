@@ -2,7 +2,9 @@
 
 **English** · [Română](README.ro.md)
 
-Version: 2.0 · Last updated: 19 December 2026
+Version: 2.0.1 · Last updated: 19 December 2026
+
+Live in the browser: [cadenta.chiuta.ro](https://cadenta.chiuta.ro/)
 
 **CADENȚA** is a single-file, offline generator of polyrhythmic melodies in the ratio **1:1 · 1:6 · 1:12**, with optional "beneficial" frequencies (Solfeggio, 432 Hz, OM 136.1 Hz, Schumann, theta, alpha and gamma pulsations). It was designed for **immersive theatre**, and works just as well for meditation, sound baths and relaxation.
 

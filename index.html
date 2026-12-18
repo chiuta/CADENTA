@@ -152,7 +152,8 @@ const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function merge(d,s){for(const k of Object.keys(s)){const v=s[k];if(v===undefined)continue;if(isObj(v)&&isObj(d[k]))merge(d[k],v);else d[k]=cl(v)}return d}
 function getp(o,p){let c=o;for(const k of p.split('.')){if(c==null)return undefined;c=c[k]}return c}
 function setp(o,p,v){const ks=p.split('.');let c=o;for(let i=0;i<ks.length-1;i++)c=c[ks[i]];c[ks[ks.length-1]]=v}
-const pad2=n=>String(n).padStart(2,'0');
+const pad2=n=>{n=String(n);return n.length<2?'0'+n:n};
+function readFileText(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(r.error||new Error('read'));r.readAsText(f)})}
 function fmtT(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+pad2(m):m)+':'+pad2(x)}
 const NOTE_N=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const NOTE_EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -673,7 +674,7 @@ function buildMidi(S0,mins){
   const tracks=[mk(te,pre0)];
   S2.layers.forEach((l,i)=>{const ch=i<9?i:i+1;const pre=[...meta(3,(l.name||l.role)+' 1:'+l.n),0,0xB0|ch,101,0,0,0xB0|ch,100,0,0,0xB0|ch,6,2,0,0xB0|ch,38,0,0,0xC0|ch,GM_PROG[l.voice]||0];tracks.push(mk(tr[i],pre))});
   const head=chunk('MThd',[0,1,0,tracks.length,(PPQ>>8)&255,PPQ&255]);
-  return new Uint8Array([...head,...tracks.flat()])}
+  return new Uint8Array([...head,...[].concat.apply([],tracks)])}
 function doExportMidi(){try{dl(new Blob([buildMidi(S,XP.mins)],{type:'audio/midi'}),slug()+'.mid');expStatus(T('Gata — MIDI descărcat (microtonalitate prin pitch-bend ±2 semitonuri).'))}catch(e){expStatus(T('Eroare: ')+e.message)}}
 /* ---- fișă de scene, JSON, cod ---- */
 function cueSheet(S0){const S2=cl(S0);S2.sync.on=false;const H=['#','Scenă','Start','Durată (min)','Ciclu (s)','Ciclu final (s)','Rădăcină (Hz)','Scală','Unde','Pulsație (Hz)','Pulsație final (Hz)','Straturi'].map(T),rows=[H];
@@ -980,7 +981,7 @@ async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toas
 const copyCode=()=>copyText(shareCode(),T('Cod copiat. Lipește-l pe celelalte dispozitive la „Importă din cod”.'));
 function cardShare(){let keep=true,rst=null;
   const imp=h('textarea',{id:'impBox',rows:2,placeholder:T('Lipește aici un cod sau un link de partajare'),'aria-label':T('Cod de importat')});
-  const file=h('input',{type:'file',accept:'.json,application/json','aria-label':T('Fișier JSON'),onchange:async()=>{const f=file.files[0];if(!f)return;try{const j=JSON.parse(await f.text());adoptState(j.state||j,keep);toast(T('Configurația a fost încărcată.'))}catch(e){toast(T('Fișier invalid.'))}file.value=''}});
+  const file=h('input',{type:'file',accept:'.json,application/json','aria-label':T('Fișier JSON'),onchange:async()=>{const f=file.files[0];if(!f)return;try{const j=JSON.parse(await readFileText(f));adoptState(j.state||j,keep);toast(T('Configurația a fost încărcată.'))}catch(e){toast(T('Fișier invalid.'))}file.value=''}});
   const nm=ctl({k:'name',type:'txt',label:'Numele spectacolului'}),svName=h('input',{type:'text',id:'prName',placeholder:T('Nume presetare'),'aria-label':T('Nume presetare')});
   return card('share','Presetări, partajare, import',2,[
     nm,sub('Presetări salvate pe acest dispozitiv'),h('div',{id:'presetsBox'}),
