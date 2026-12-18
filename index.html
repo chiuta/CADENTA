@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>CADENȚA — generator poliritmic 1:1 · 1:6 · 1:12 cu frecvențe benefice pentru teatru imersiv</title>
+<!--
+  CADENȚA v2 — generator de melodii poliritmice cu frecvențe benefice (teatru imersiv)
+  Copyright 2026 Alexandru-Ionuț Chiuță (Alexio) — Licență Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Aplicație single-file, offline, trade-free: fără rețea, fără urmărire, fără biblioteci externe.
+-->
+<style>
+:root{--bg:#07080d;--bg2:#0c0f18;--pn:#10131c;--pn2:#171c2b;--ln:#262d42;--tx:#e9ecf5;--mt:#98a1b8;--a:#e8c36a;--b:#6ad0e8;--c:#c58bff;--ok:#6fe3a1;--bad:#ff7b7b;--fs:16px;--r:12px;--sp:1}
+body.hc{--bg:#000;--bg2:#000;--pn:#000;--pn2:#0b0b0b;--ln:#fff;--tx:#fff;--mt:#e6e6e6;--a:#ffe14d;--b:#5ff;--c:#f9f}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#151b30,var(--bg));color:var(--tx);font:1rem/calc(1.45*var(--sp)) system-ui,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;letter-spacing:calc((var(--sp) - 1)*.06em)}
+body.dys{font-family:Verdana,"Trebuchet MS",Tahoma,sans-serif;letter-spacing:.04em;word-spacing:.12em}
+body.rm *,body.rm *::before{animation:none!important;transition:none!important}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--a);color:#111;padding:8px 12px;z-index:100}.skip:focus{left:8px;top:8px}
+[hidden]{display:none!important}
+body[data-lv="1"] [data-lv="2"],body[data-lv="1"] [data-lv="3"],body[data-lv="2"] [data-lv="3"]{display:none!important}
+body:not([data-lv="1"]) [data-only="1"]{display:none!important}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between;padding:12px 16px 4px;max-width:1500px;margin:auto}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;letter-spacing:.35em;font-weight:300;font-size:1.7rem;color:var(--a)}
+#tag{color:var(--mt);font-size:.85rem}
+.lvl{display:flex;background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:3px}
+.lvl button{border:0;background:none;color:var(--mt);padding:7px 16px;border-radius:999px;font:inherit;cursor:pointer;min-height:38px}
+.lvl button[aria-selected=true]{background:var(--a);color:#1a1405;font-weight:600}
+.tools{display:flex;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+button{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:8px 13px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--a);color:#1a1405;border-color:var(--a);font-weight:600}
+button.stop{background:#3a1d22;border-color:#a33;color:#ffd6d6}
+button.sm{padding:3px 9px;min-height:30px;font-size:.85rem}
+select,input[type=number],input[type=text],input[type=time],textarea{background:#0a0d15;border:1px solid var(--ln);border-radius:8px;padding:7px 9px;min-width:0;color:var(--tx)}
+body.hc select,body.hc input[type=number],body.hc input[type=text],body.hc input[type=time],body.hc textarea{background:#000}
+textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;resize:vertical}
+input[type=range]{accent-color:var(--a);min-width:0}
+input[type=checkbox]{accent-color:var(--a);width:1.1rem;height:1.1rem}
+main.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1500px;margin:auto;padding:8px 12px 40px}
+@media(min-width:1000px){main.layout{grid-template-columns:minmax(380px,.82fr) minmax(0,1.18fr)}.stagecol{position:sticky;top:8px;align-self:start}}
+.stagebox{position:relative;background:#04050a;border:1px solid var(--ln);border-radius:16px;padding:8px}
+canvas#cv{display:block;width:min(100%,70vh);height:auto;aspect-ratio:1/1;margin:auto}
+#stage:fullscreen{background:#000;display:flex;flex-direction:column;justify-content:center;padding:8px}
+#stage:fullscreen canvas#cv{width:min(100%,82vh)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 4px 2px}
+.bar .play{font-size:1.2rem;padding:12px 28px;min-height:50px}
+.meter{height:6px;background:#141829;border-radius:4px;overflow:hidden;margin:8px 4px 0}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4cd,#e8c36a,#f66)}
+.status{color:var(--mt);font-size:.85rem;text-align:center;padding:6px 4px;min-height:2.6em}
+.status b{color:var(--tx)}
+nav#jump{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+nav#jump a{background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:3px 11px;color:var(--mt);text-decoration:none;font-size:.82rem}
+nav#jump a:hover{border-color:var(--a);color:var(--tx)}
+details.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:4px 14px 12px;margin-bottom:12px}
+details.card>summary{cursor:pointer;color:var(--a);padding:9px 0;font-weight:600;letter-spacing:.04em;list-style-position:inside}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
+.row>label{flex:0 0 118px;color:var(--mt);font-size:.85rem}
+.row>input[type=range]{flex:1 1 140px}
+.row>select{flex:1 1 140px}
+.row>input[type=number]{width:92px}
+.row>input[type=text]{flex:1 1 140px}
+.val{min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem}
+.hint{color:var(--mt);font-size:.78rem;margin:2px 0 4px;flex:1 1 100%}
+.note{color:var(--mt);font-size:.82rem;margin:6px 0}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.sub{margin:12px 0 4px;color:var(--b);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.atm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.atm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-height:84px;border-radius:14px}
+.atm button b{font-size:1.02rem}.atm button small{color:var(--mt);font-size:.78rem;line-height:1.25}
+.atm button .ic{font-size:1.5rem}.atm button{min-width:0;overflow-wrap:anywhere}
+.atm button[aria-pressed=true]{border-color:var(--a);background:#1d2235;box-shadow:0 0 0 1px var(--a) inset}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button[aria-pressed=true]{background:var(--a);color:#1a1405;border-color:var(--a)}
+.big .row>label{flex-basis:130px;font-size:.95rem}
+.layer{border:1px solid var(--ln);border-left:4px solid var(--k);border-radius:12px;padding:4px 10px 8px;margin:10px 0;background:var(--bg2)}
+.layer>.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.layer>.lh input[type=text]{flex:1 1 110px;max-width:220px}
+.layer.off{opacity:.55}
+.scene{padding:4px 10px 8px;border-radius:12px;margin:8px 0;border:1px solid var(--ln);background:var(--bg2)}.scene>.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.scene.act{border-color:var(--a);background:#171c2c}
+.scene .nm{flex:1 1 120px}
+.scene input[type=number]{width:68px}
+.scene small{color:var(--mt)}
+.sync-mask{display:flex;flex-wrap:wrap;gap:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem}.tbl td,.tbl th{border-bottom:1px solid var(--ln);padding:3px 6px;text-align:left}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#1d2338;border:1px solid var(--a);color:var(--tx);padding:9px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:.9rem;pointer-events:none}
+footer{max-width:900px;margin:10px auto 70px;padding:0 14px;color:var(--mt);font-size:.78rem;text-align:center}
+footer a{color:var(--mt)}
+#bmc{display:inline-block;margin:10px 0 0;background:#ffdd00;color:#111;border-radius:999px;padding:6px 16px;text-decoration:none;font-weight:600}
+.fab{position:fixed;z-index:50;background:var(--pn2);border:1px solid var(--ln);color:var(--tx);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0}
+#up{right:10px;bottom:10px}
+#zoombar{position:fixed;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:50}
+#zoombar button{width:38px;height:38px;padding:0;border-radius:50%}
+#sharebar{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+#sharebar .sb{width:32px;height:32px;padding:0;border-radius:0 10px 10px 0;opacity:.8}
+#sharebar a,#sharebar button.s{display:flex;width:34px;height:34px;border-radius:0 10px 10px 0;align-items:center;justify-content:center;background:var(--pn2);border:1px solid var(--ln);color:var(--tx);text-decoration:none;padding:0;font-size:.8rem}
+#aa .row>label{flex:0 0 84px}#aa .row>input[type=range]{flex:1 1 70px}#aa .val{min-width:3.4em}#aa .btns{margin-bottom:0}
+#aa{position:fixed;right:56px;top:70px;background:var(--pn);border:1px solid var(--a);border-radius:14px;padding:12px;z-index:70;width:min(300px,90vw);box-shadow:0 10px 40px #000a}
+.layer [data-r]{display:none}.layer.rl-melody [data-r~=melody],.layer.rl-arp [data-r~=arp],.layer.rl-bass [data-r~=bass],.layer.rl-chord [data-r~=chord],.layer.rl-pulse [data-r~=pulse]{display:flex}
+.tones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}.tones .row{margin:3px 0}.tones .row>label{flex-basis:96px}
+.lg{display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;background:var(--k);display:inline-block}
+pre.diag{white-space:pre-wrap;background:#0a0d15;border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:.78rem;max-height:240px;overflow:auto}
+body.blk header.top,body.blk #ctl,body.blk footer,body.blk .status{visibility:hidden}body.blk{background:#000}body.blk .stagebox{border-color:#000;background:#000}body.blk .bar button{opacity:.3}
+.filebtn{position:relative;display:inline-flex;align-items:center;background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:8px 13px;cursor:pointer;min-height:38px}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:2px solid var(--a)}
+@media(max-width:560px){h1{font-size:1.35rem}.row>label{flex-basis:38%}.row>input[type=range],.row>select,.row>input[type=text]{flex-basis:90px}.hint{margin-top:0}#sharebar{opacity:.6}.atm{grid-template-columns:repeat(2,minmax(0,1fr))}.lvl{width:100%}.lvl button{flex:1;padding:7px 6px;min-width:0}#zoombar{display:none}}
+@media print{.fab,#zoombar,#sharebar,.bar,nav#jump{display:none}}
+</style>
+</head>
+<body data-lv="1">
+<a class="skip" href="#ctl" data-i="Salt la controale">Salt la controale</a>
+<header class="top">
+  <div class="brand"><h1>CADENȚA</h1><span id="tag"></span></div>
+  <div class="lvl" id="lvl" role="tablist" aria-label="Nivel interfață"></div>
+  <div class="tools"><select id="lang" aria-label="Limba"></select><button id="btnAa" aria-haspopup="dialog" title="Accesibilitate">Aa</button></div>
+</header>
+<main class="layout">
+  <section class="stagecol" aria-label="Scenă">
+    <div id="stage">
+      <div class="stagebox"><canvas id="cv" role="img" aria-label="Vizualizare poliritm"></canvas></div>
+      <div class="bar" id="bar"></div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="ctl" aria-label="Controale">
+    <nav id="jump" data-lv="3" aria-label="Salt la secțiune"></nav>
+    <div id="panels"></div>
+  </section>
+</main>
+<footer>
+  <div id="legal"></div>
+  <a id="bmc" href="https://buymeacoffee.com/echo.of.the.strings" target="_blank" rel="noopener" hidden>☕ Buy Me a Coffee</a>
+</footer>
+<div id="toast" hidden role="status"></div>
+<script>
+'use strict';
+/* CADENȚA v2 — Copyright 2026 Alexandru-Ionuț Chiuță (Alexio) — Apache-2.0 */
+/* ============ UTILITARE ============ */
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2;
+const cl=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function merge(d,s){for(const k of Object.keys(s)){const v=s[k];if(v===undefined)continue;if(isObj(v)&&isObj(d[k]))merge(d[k],v);else d[k]=cl(v)}return d}
+function getp(o,p){let c=o;for(const k of p.split('.')){if(c==null)return undefined;c=c[k]}return c}
+function setp(o,p,v){const ks=p.split('.');let c=o;for(let i=0;i<ks.length-1;i++)c=c[ks[i]];c[ks[ks.length-1]]=v}
+const pad2=n=>String(n).padStart(2,'0');
+function fmtT(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+pad2(m):m)+':'+pad2(x)}
+const NOTE_N=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const NOTE_EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function noteName(f){const m=69+12*Math.log2(f/440),r=Math.round(m),c=Math.round((m-r)*100);return (LANG==='en'?NOTE_EN:NOTE_N)[((r%12)+12)%12]+(Math.floor(r/12)-1)+(c?(' '+(c>0?'+':'')+c+'¢'):'')}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+const LOGS=[];function log(m){LOGS.push(new Date().toTimeString().slice(0,8)+' '+m);if(LOGS.length>200)LOGS.shift()}
+/* RNG determinist (stateless pe ciclu) */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(){let h=0x811C9DC5|0;for(let i=0;i<arguments.length;i++){let x=Math.floor(arguments[i])|0;x=Math.imul(x^x>>>16,0x45D9F3B);x=Math.imul(x^x>>>16,0x45D9F3B);x^=x>>>16;h=Math.imul(h^x,0x01000193);h=(h<<13|h>>>19)|0;h=Math.imul(h,5)+0xE6546B64|0}h^=h>>>16;h=Math.imul(h,0x85EBCA6B);h^=h>>>13;return h>>>0}
+const rngOf=function(){return mulberry32(hash.apply(null,arguments))};
+/* base64url (cod de partajare) */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
+/* i18n: textele-sursă sunt în română; dicționarele (DICT.en etc.) le traduc */
+const LANGS=[['ro','Română'],['en','English']];const DICT={};let LANG='ro';const MISSING=new Set();
+function T(s){if(LANG==='ro'||typeof s!=='string')return s;const d=DICT[LANG];if(d&&d[s]!==undefined)return d[s];if(/[A-Za-zĂÂÎȘȚăâîșț]{3}/.test(s))MISSING.add(s);return s}
+function Tf(s){const a=arguments;return T(s).replace(/\{(\d+)\}/g,(m,i)=>a[+i+1])}
+function fmtHz(f){const s=(Math.round(f*100)/100).toString();return(LANG==='ro'?s.replace('.',','):s)+' Hz'}
+/* ============ FRECVENȚE BENEFICE ============ */
+const BEN=[[136.1,'OM — anul terestru'],[174,'Solfeggio · ancorare'],[285,'Solfeggio · refacere'],[396,'Solfeggio · eliberare'],[417,'Solfeggio · schimbare'],[432,'La „verdi” · armonie'],[528,'Solfeggio · transformare'],[639,'Solfeggio · relații'],[741,'Solfeggio · expresie'],[852,'Solfeggio · intuiție'],[963,'Solfeggio · unitate']];
+const BEATS=[[1,'delta joasă'],[2,'delta (somn)'],[4,'theta (meditație)'],[6,'theta înaltă (vis)'],[7.83,'Schumann'],[10,'alpha (relaxare)'],[12,'alpha înaltă / SMR'],[14,'beta joasă (calm atent)'],[18,'beta (activ)'],[40,'gamma (concentrare)']];
+/* ============ SCALE / ACORDAJ ============ */
+const C2R=a=>a.map(c=>Math.pow(2,c/1200));
+const SCALE_LIB=[
+ ['pentmaj','Pentatonică majoră (just)',[1,9/8,5/4,3/2,5/3]],
+ ['pentmin','Pentatonică minoră (just)',[1,6/5,4/3,3/2,9/5]],
+ ['ionian','Major / ionic (just)',[1,9/8,5/4,4/3,3/2,5/3,15/8]],
+ ['dorian','Dorian (just)',[1,9/8,6/5,4/3,3/2,5/3,9/5]],
+ ['phrygian','Frigian (just)',[1,16/15,6/5,4/3,3/2,8/5,9/5]],
+ ['lydian','Lidian (just)',[1,9/8,5/4,45/32,3/2,5/3,15/8]],
+ ['mixo','Mixolidian (just)',[1,9/8,5/4,4/3,3/2,5/3,9/5]],
+ ['aeolian','Eolian / minor natural (just)',[1,9/8,6/5,4/3,3/2,8/5,9/5]],
+ ['harmin','Minor armonic (just)',[1,9/8,6/5,4/3,3/2,8/5,15/8]],
+ ['hirajoshi','Hirajoshi (japoneză)',[1,9/8,6/5,3/2,8/5]],
+ ['insen','In-sen (japoneză)',[1,16/15,4/3,3/2,9/5]],
+ ['susp','Pentatonică suspendată',[1,9/8,4/3,3/2,9/5]],
+ ['pyth','Pitagoreică (7 note)',[1,9/8,81/64,4/3,3/2,27/16,243/128]],
+ ['harm','Armonică (8–15)',[1,9/8,5/4,11/8,3/2,13/8,7/4,15/8]],
+ ['fib','Fibonacci armonic (1·5·13·21)',[1,5/4,21/16,3/2,13/8]],
+ ['phi','Secțiunea de aur (φ)',[0,1,2,3,4,5,6].map(i=>Math.pow(PHI,i))],
+ ['solf','Solfeggio 396–741 (literal)',[1,417/396,528/396,639/396,741/396]],
+ ['slendro','Slendro (aproximativ)',C2R([0,240,480,720,960])],
+ ['whole','Tonuri întregi (12-TET)',C2R([0,200,400,600,800,1000])],
+ ['chrom','Cromatică (12-TET)',C2R([0,100,200,300,400,500,600,700,800,900,1000,1100])]
+];
+function normScale(arr){const a=arr.map(r=>{while(r>=2)r/=2;while(r<1)r*=2;return r}).sort((x,y)=>x-y);const o=[];for(const r of a)if(!o.length||r-o[o.length-1]>1e-4)o.push(r);return o.length?o:[1]}
+function parseScale(text){const out=[1];for(const tok of String(text).split(/[\s,;]+/)){if(!tok)continue;let r;if(tok.indexOf('/')>=0){const p=tok.split('/').map(Number);r=p[0]/p[1]}else if(tok.indexOf('.')>=0)r=Math.pow(2,Number(tok)/1200);else r=Number(tok);if(isFinite(r)&&r>0)out.push(r)}return normScale(out)}
+const _rc=new Map();
+function getRatios(sc){const key=sc.type+'|'+(sc.type==='lib'?sc.id:sc.type==='ratios'?sc.text:sc.edo+'|'+sc.steps);let r=_rc.get(key);if(r)return r;
+  if(sc.type==='ratios')r=parseScale(sc.text);
+  else if(sc.type==='edo'){const N=clamp(Math.round(sc.edo)||12,5,72);const st=String(sc.steps).split(/[\s,;]+/).map(Number).filter(x=>isFinite(x));st.push(0);r=normScale(st.map(s=>Math.pow(2,s/N)))}
+  else{const e=SCALE_LIB.find(x=>x[0]===sc.id)||SCALE_LIB[0];r=normScale(e[2])}
+  if(_rc.size>60)_rc.clear();_rc.set(key,r);return r}
+function scaleName(sc){if(sc.type==='ratios')return'personalizată';if(sc.type==='edo')return sc.edo+'-EDO';return(SCALE_LIB.find(x=>x[0]===sc.id)||SCALE_LIB[0])[1]}
+function degFreq(d,oct,R,root){const L=R.length,o=Math.floor(d/L),i=((d%L)+L)%L;return root*Math.pow(2,o+oct)*R[i]}
+/* ============ ARMONIE ============ */
+const PROGS=[['static','Static (I)','0'],['i5','I – V','0 4'],['i4','I – IV','0 3'],['plagal','I – IV – I – V','0 3 0 4'],['pop','I – V – vi – IV','0 4 5 3'],['vi','vi – IV – I – V','5 3 0 4'],['aeo','i – VII – VI – VII','0 6 5 6'],['pach','Pachelbel (8 acorduri)','0 4 5 2 3 0 3 4'],['hyp','I – II (hipnotic)','0 1'],['fourths','Spirală de cvarte','0 3 6 2 5 1 4']];
+const CHORDS=[['triad','Triadă (1-3-5)',[0,2,4]],['seventh','Septimă (1-3-5-7)',[0,2,4,6]],['sus2','Sus2 (1-2-5)',[0,1,4]],['sus4','Sus4 (1-4-5)',[0,3,4]],['power','Cvintă + octavă',[0,4,'o']],['add9','Add9',[0,2,4,8]],['open','Deschis (1-5-10)',[0,4,9]]];
+const parseSteps=t=>{const a=String(t).split(/[\s,;]+/).map(Number).filter(x=>isFinite(x)&&x!=='').map(Math.round);return a.length?a:[0]};
+/* ============ MODEL: roluri, voci, stare, atmosfere ============ */
+const ROLES=[['bass','Temelie (fundament)'],['melody','Melodie'],['arp','Arpegiu'],['chord','Acorduri'],['pulse','Puls / percuție']];
+const VOICES=[['pad','Pad (moale)'],['bell','Clopot'],['pluck','Pluck'],['sine','Sinus'],['organ','Orgă'],['bowl','Bol tibetan'],['glass','Sticlă (armonică)'],['fm','FM (pian electric)'],['choir','Cor (formanți)'],['heart','Bătaie de inimă'],['breath','Respirație (zgomot)'],['tick','Tic (clic moale)']];
+const CONTOURS=[['walk','Mers aleatoriu'],['arch','Arc'],['asc','Ascendent'],['desc','Descendent'],['pend','Pendul'],['gold','Secțiunea de aur'],['static','Static']];
+const ARPS=[['up','Sus'],['down','Jos'],['updown','Sus–jos'],['tri','0-2-4-2'],['rand','Aleatoriu'],['skip','Sărit 0-4-2-6']];
+const BASSES=[['rf','Rădăcină–cvintă'],['root','Doar rădăcina'],['oct','Octave'],['walk','Pe acord']];
+const SPACES=[['center','Centru'],['alt','Alternat stânga/dreapta'],['circ','Circular (fix)'],['orbit','Orbită (rotativ)'],['rand','Aleatoriu']];
+const LCOL=['#e8c36a','#6ad0e8','#c58bff','#6fe3a1','#ff9f6a','#ff7b9c','#9fb4ff','#d6e06a'];
+const MAXL=8;
+function mkLayer(o){return Object.assign({on:true,mute:false,solo:false,name:'',role:'melody',n:6,voice:'bell',oct:0,vol:.8,
+  dens:.75,vari:.35,contour:'walk',lo:0,hi:-1,phrase:4,euc:false,pulses:5,rot:0,group:0,gate:1,vrand:.15,
+  arp:'tri',src:'melody',bass:'rf',pan:'auto',panv:0,rev:.4,dly:0,atk:0,rel:0,bri:.5,det:6,vib:0,swing:0,hum:0},o||{})}
+const LB=(n,v,oc,vol,x)=>mkLayer(Object.assign({role:'bass',n:n,voice:v,oct:oc,vol:vol,dens:1,vari:0},x||{}));
+const LM=(n,v,oc,vol,x)=>mkLayer(Object.assign({role:'melody',n:n,voice:v,oct:oc,vol:vol},x||{}));
+const LA=(n,v,oc,vol,x)=>mkLayer(Object.assign({role:'arp',n:n,voice:v,oct:oc,vol:vol,src:'melody'},x||{}));
+const LC=(n,v,oc,vol,x)=>mkLayer(Object.assign({role:'chord',n:n,voice:v,oct:oc,vol:vol,dens:1,vari:0},x||{}));
+const LP=(n,v,oc,vol,x)=>mkLayer(Object.assign({role:'pulse',n:n,voice:v,oct:oc,vol:vol,dens:1,vari:0,rev:.2},x||{}));
+const LAYER_TPL=[['Temelie (pad)',()=>LB(1,'pad',-1,.5)],['Melodie (clopot)',()=>LM(6,'bell',0,.75)],['Arpegiu (pluck)',()=>LA(12,'pluck',1,.35)],['Acorduri (cor)',()=>LC(1,'choir',0,.35)],['Bătaie de inimă',()=>LP(12,'heart',-1,.55)],['Respirație',()=>LP(1,'breath',0,.35)],['Tic ritmic',()=>LP(6,'tick',0,.3)],['Bol tibetan',()=>LB(1,'bowl',-1,.55)]];
+const FT=o=>BEN.map(b=>o[b[0]]||0);
+/* atmosfere (preseturi) — fiecare e un „patch” peste starea curentă */
+const ATM=[
+{id:'prag',ic:'🌫',n:'Pragul',d:'Intrare lentă, ancorare, calm',min:3,p:{cycle:24,root:174,scale:{type:'lib',id:'pentmaj'},prog:{on:true,id:'static'},
+ layers:[LB(1,'pad',-1,.6,{rev:.6}),LM(6,'glass',0,.6,{dens:.45,vari:.2,rev:.6}),LA(12,'sine',1,.2,{dens:.4,rev:.6})],
+ bed:{mode:'iso',beat:4,carrier:136.1,level:.14},field:{on:true,level:.12,tones:FT({136.1:.6,174:.6,285:.4})},fx:{rev:{mix:.55,size:4.5,damp:.5}}}},
+{id:'resp',ic:'🌬',n:'Respirația',d:'Inspir–expir, ritm 1:6:12 lent',min:4,p:{cycle:12,root:432,scale:{type:'lib',id:'dorian'},prog:{on:true,id:'static'},
+ layers:[LB(1,'pad',-1,.55),LM(6,'bell',0,.75,{dens:.7,vari:.3}),LA(12,'pluck',1,.35,{dens:.7}),LP(1,'breath',0,.35,{rev:.5})],
+ bed:{mode:'iso',beat:7.83,carrier:136.1,level:.16},field:{on:false},fx:{rev:{mix:.45,size:3.6,damp:.5}}}},
+{id:'inima',ic:'❤',n:'Inima',d:'Puls de inimă (72 BPM) sub o melodie lidiană',min:4,p:{cycle:10,root:528,scale:{type:'lib',id:'lydian'},prog:{on:true,id:'static'},
+ layers:[LB(1,'pad',-1,.5),LM(6,'bell',0,.75,{dens:.8,vari:.35}),LP(12,'heart',-1,.6,{rev:.15}),LA(12,'pluck',1,.25,{dens:.5})],
+ bed:{mode:'iso',beat:10,carrier:136.1,level:.15},field:{on:false},fx:{rev:{mix:.4,size:3.2,damp:.5}}}},
+{id:'asc',ic:'🌅',n:'Ascensiunea',d:'Urcare luminoasă, progresie I–V–vi–IV',min:3,p:{cycle:6,root:639,scale:{type:'lib',id:'ionian'},prog:{on:true,id:'pop',per:2},
+ layers:[LB(1,'pad',-1,.5),LM(6,'bell',0,.8,{dens:.9,vari:.5,contour:'asc'}),LA(12,'pluck',1,.4,{dens:.85}),LC(1,'choir',0,.35,{rev:.6})],
+ bed:{mode:'iso',beat:14,carrier:136.1,level:.14},field:{on:false},fx:{rev:{mix:.35,size:3,damp:.4}}}},
+{id:'culm',ic:'✨',n:'Culminarea',d:'Solfeggio literal 396–741, gamma 40 Hz',min:2,p:{cycle:6,root:396,scale:{type:'lib',id:'solf'},prog:{on:true,id:'custom',text:'0 3 4 0',per:1},
+ layers:[LB(1,'organ',-1,.5),LM(6,'bell',0,.85,{dens:1,vari:.6,contour:'gold'}),LA(12,'glass',1,.45,{dens:1}),LP(6,'tick',0,.3,{euc:true,pulses:5})],
+ bed:{mode:'iso',beat:40,carrier:136.1,level:.13},field:{on:true,level:.12,tones:FT({396:.6,528:.5,639:.4,741:.3})},fx:{rev:{mix:.3,size:3,damp:.4}}}},
+{id:'lin',ic:'🕊',n:'Liniștirea',d:'Bol tibetan, cicluri foarte lungi',min:5,p:{cycle:36,root:285,scale:{type:'lib',id:'pentmaj'},prog:{on:true,id:'static'},
+ layers:[LB(1,'bowl',-1,.6,{rev:.6}),LM(6,'bell',0,.5,{dens:.35,vari:.15,rev:.6})],
+ bed:{mode:'iso',beat:4,carrier:136.1,level:.12},field:{on:true,level:.12,tones:FT({136.1:.5,174:.6,285:.6})},fx:{rev:{mix:.6,size:5,damp:.55}}}},
+{id:'somn',ic:'🌙',n:'Somn profund',d:'Rampă delta: 8 → 2 Hz în 20 minute',min:20,p:{cycle:40,root:174,scale:{type:'lib',id:'pentmin'},prog:{on:true,id:'static'},
+ layers:[LB(1,'pad',-1,.5,{rev:.6}),LM(6,'sine',0,.4,{dens:.25,vari:.1,rev:.6})],
+ bed:{mode:'iso',beat:8,beatTo:2,rampMin:20,carrier:136.1,level:.12},field:{on:true,level:.1,tones:FT({136.1:.5,174:.5})},fx:{rev:{mix:.6,size:5.5,damp:.6}}}},
+{id:'conc',ic:'🎯',n:'Concentrare',d:'Gamma 40 Hz, melodie limpede',min:10,p:{cycle:8,root:528,scale:{type:'lib',id:'pentmaj'},prog:{on:true,id:'i5',per:4},
+ layers:[LB(1,'sine',-1,.45),LM(6,'pluck',0,.7,{dens:.55,vari:.25}),LA(12,'sine',1,.25,{dens:.5})],
+ bed:{mode:'iso',beat:40,carrier:136.1,level:.12},field:{on:false},fx:{rev:{mix:.25,size:2.2,damp:.5}}}},
+{id:'ritual',ic:'🔔',n:'Ritual',d:'Bol, tobă ritmică, pentatonică minoră',min:6,p:{cycle:16,root:396,scale:{type:'lib',id:'pentmin'},prog:{on:true,id:'i4',per:2},
+ layers:[LB(1,'bowl',-1,.6),LM(6,'bowl',0,.5,{dens:.5,vari:.3}),LP(4,'heart',-1,.6),LA(12,'glass',1,.2,{dens:.3})],
+ bed:{mode:'mon',beat:7.83,carrier:136.1,level:.14},field:{on:true,level:.1,tones:FT({396:.5,417:.4})},fx:{rev:{mix:.5,size:4,damp:.5}}}},
+{id:'cosmos',ic:'🌌',n:'Cosmos',d:'Scara armonică, reverberație lungă',min:6,p:{cycle:20,root:432,scale:{type:'lib',id:'harm'},prog:{on:true,id:'hyp',per:2},
+ layers:[LB(1,'pad',-1,.5,{rev:.7}),LM(6,'glass',0,.7,{contour:'arch',dens:.6,vari:.4,rev:.7}),LA(12,'sine',1,.25,{dens:.5,rev:.7})],
+ bed:{mode:'iso',beat:7.83,carrier:136.1,level:.12},field:{on:true,level:.12,tones:FT({136.1:.4,174:.3,285:.3,396:.3,528:.3,639:.3})},fx:{rev:{mix:.65,size:7,damp:.5}}}},
+{id:'tens',ic:'🎭',n:'Tensiune (dramatic)',d:'Frigian, puls de inimă, orgă joasă',min:3,p:{cycle:5,root:174,scale:{type:'lib',id:'phrygian'},prog:{on:true,id:'hyp',per:2},
+ layers:[LB(1,'organ',-2,.5,{rev:.3}),LP(12,'heart',-1,.5,{rev:.1}),LM(6,'fm',0,.45,{dens:.6,vari:.5,contour:'pend'}),LC(1,'choir',0,.25)],
+ bed:{mode:'iso',beat:18,carrier:136.1,level:.12},field:{on:false},fx:{rev:{mix:.4,size:3,damp:.5}}}}
+];
+const ATM_BY={};ATM.forEach(a=>ATM_BY[a.id]=a);
+const SCENE_ORDER=[['prag',3],['resp',4],['inima',4],['asc',3],['culm',2],['lin',5]];
+const defaultScenes=()=>SCENE_ORDER.map(([id,min])=>({name:ATM_BY[id].n,min:min,on:true,ref:id,p:{}}));
+function mkDefaults(){const d={v:2,lv:1,name:'',macro:{I:.5,dur:0,phones:false},cycle:12,cycleTo:0,root:432,seed:432,
+  scale:{type:'lib',id:'pentmaj',text:'1 9/8 5/4 3/2 5/3',edo:19,steps:'0 3 6 11 14'},
+  prog:{on:true,id:'static',text:'0 4 5 3',per:2,mode:'triad'},
+  layers:[LB(1,'pad',-1,.55,{rev:.5}),LM(6,'bell',0,.8),LA(12,'pluck',1,.35,{dens:.7,rev:.45})],
+  bed:{mode:'iso',beat:7.83,beatTo:0,rampMin:20,carrier:136.1,level:.16,shape:'sine',depth:1},
+  field:{on:false,level:.12,tones:FT({}),breath:true,bdepth:.6,bmul:1,spread:5},
+  fx:{rev:{mix:.4,size:3.6,damp:.5,pre:.02},dly:{on:false,div:12,mult:3,fb:.35,tone:2800,mix:.3},eq:{lo:0,mid:0,hi:0},hp:25,cth:-14,cr:6,master:.6,mono:false},
+  space:{mode:'alt',width:.85},
+  scenes:{auto:false,loop:false,list:defaultScenes()},
+  sync:{on:false,at:'',off:0,mask:[true,true,true,true,true,true,true,true],pan:'none',late:true},
+  view:{mode:'rings',dim:1},ui:{lang:'ro',atm:'resp'}};
+  loadAtm(d,'resp');d.layers=d.layers.slice();return d}
+/* patch-uri: aplicare peste stare */
+const PATCH_KEYS=['cycle','cycleTo','root','seed','scale','prog','layers','bed','field','fx','space'];
+function applyPatch(S,p){S.cycleTo=0;S.bed.beatTo=0;for(const k of PATCH_KEYS){if(p[k]===undefined)continue;if(isObj(p[k])&&isObj(S[k]))merge(S[k],p[k]);else S[k]=cl(p[k])}
+  S.layers=S.layers.map(l=>mkLayer(l));if(S.layers.length>MAXL)S.layers.length=MAXL}
+function capturePatch(S){const p={};for(const k of PATCH_KEYS)p[k]=cl(S[k]);delete p.fx.master;delete p.fx.mono;return p}
+function loadAtm(S,id){const a=ATM_BY[id];if(a)applyPatch(S,cl(a.p))}
+function scenePatch(sc){if(sc.ref&&ATM_BY[sc.ref]){const b=cl(ATM_BY[sc.ref].p);if(sc.p)for(const k in sc.p){if(isObj(sc.p[k])&&isObj(b[k]))merge(b[k],sc.p[k]);else b[k]=cl(sc.p[k])}return b}return sc.p||{}}
+/* normalizare după încărcare (cod/JSON/localStorage) */
+function normalizeState(raw){const d=mkDefaults();if(!isObj(raw))return d;
+  const r=cl(raw);const lay=Array.isArray(r.layers)?r.layers:null;const sc=r.scenes&&Array.isArray(r.scenes.list)?r.scenes.list:null;delete r.layers;
+  const scl=sc;if(r.scenes)delete r.scenes.list;
+  merge(d,r);
+  d.layers=(lay||d.layers).slice(0,MAXL).map(l=>mkLayer(l));if(!d.layers.length)d.layers=[mkLayer({})];
+  if(scl)d.scenes.list=scl.map(s=>({name:String(s.name||'Scenă'),min:clamp(+s.min||1,.5,240),on:s.on!==false,ref:s.ref||null,p:isObj(s.p)?s.p:{}}));
+  if(!Array.isArray(d.field.tones)||d.field.tones.length!==BEN.length)d.field.tones=FT({});
+  if(!Array.isArray(d.sync.mask)||d.sync.mask.length<MAXL){const m=(d.sync.mask||[]).slice();while(m.length<MAXL)m.push(true);d.sync.mask=m}
+  return d}
+/* ============ GENERATOR (stateless pe ciclu) + TIMELINE ============ */
+function nearestIdx(R,x){let b=0,bd=1e9;R.forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;b=i}});return b}
+function effective(S){
+  const I=S.macro.I,f=Math.pow(2,-(I-.5)*1.2),dm=.4+1.2*I,R=getRatios(S.scale);
+  const pr=PROGS.find(p=>p[0]===S.prog.id);
+  const steps=S.prog.on?parseSteps(S.prog.id==='custom'||!pr?S.prog.text:pr[2]):[0];
+  const mode=CHORDS.find(c=>c[0]===S.prog.mode)||CHORDS[0];
+  return{S:S,R:R,L:R.length,root:S.root,seed:S.seed|0,len:Math.max(.5,S.cycle*f),lenTo:S.cycleTo>0?Math.max(.5,S.cycleTo*f):0,dm:dm,steps:steps,
+    per:Math.max(1,Math.round(S.prog.per)||1),chordDef:mode[2],fifth:nearestIdx(R,1.5),melIdx:S.layers.findIndex(l=>l.role==='melody'&&l.on)}}
+function chordAt(E,ci){const L=E.L,idx=Math.floor(ci/E.per)%E.steps.length,root=E.steps[idx];return{idx:idx,root:root,tones:E.chordDef.map(x=>root+(x==='o'?L:x))}}
+function stepDeg(d,rnd,lo,hi){const u=rnd();let s=u<.12?0:u<.62?1:u<.85?2:3;if(s&&rnd()<.5)s=-s;d+=s;if(d<lo)d=lo+(lo-d);if(d>hi)d=hi-(d-hi);return clamp(d,lo,hi)}
+function nearestTone(d,tones,L){let best=d,bd=1e9;for(let o=-2;o<=3;o++)for(const t of tones){const c=t+o*L,dd=Math.abs(c-d);if(dd<bd){bd=dd;best=c}}return best}
+function contourBase(kind,n,lo,hi,rnd){const span=Math.max(1,hi-lo),out=[],ph=rnd();
+  for(let k=0;k<n;k++){let d;const x=n>1?k/(n-1):.5;
+    switch(kind){
+      case'asc':d=lo+Math.round(span*x+(rnd()-.5)*1.2);break;
+      case'desc':d=hi-Math.round(span*x+(rnd()-.5)*1.2);break;
+      case'arch':d=lo+Math.round(span*Math.sin(Math.PI*x)+(rnd()-.5)*1.4);break;
+      case'pend':{const c=lo+Math.floor(span/2),a=Math.floor((k+1)/2);d=c+(k%2?a:-a);break}
+      case'gold':d=lo+Math.floor((((k+1)*PHI+ph)%1)*(span+1));break;
+      case'static':d=lo+Math.floor(span/3);break;
+      default:d=k===0?lo+Math.floor(rnd()*(span+1)):stepDeg(out[k-1],rnd,lo,hi)}
+    out.push(clamp(d,lo,hi))}
+  return out}
+function melodyDegs(E,l,li,ci,chord){
+  const L=E.L,n=Math.max(1,l.n|0),ph=Math.max(1,Math.round(l.phrase)||1),p=Math.floor(ci/ph);
+  const lo=l.lo|0,hi=l.hi<0?lo+L+Math.floor(L/2):Math.max(l.hi|0,lo+1);
+  const base=contourBase(l.contour,n,lo,hi,rngOf(E.seed,li,p,1));
+  const rv=rngOf(E.seed,li,ci,2),vv=clamp(l.vari*E.dm,0,1);
+  const m=base.map(d=>rv()<vv?stepDeg(d,rv,lo,hi):d);
+  m[0]=nearestTone(m[0],chord.tones,L);m[n-1]=nearestTone(m[n-1],chord.tones,L);return m}
+const ARP_OFF={up:[0,2,4,7],down:[7,4,2,0],updown:[0,2,4,2],tri:[0,2,4,2],skip:[0,4,2,6]};
+function arpDegs(l,n,chord,L,src,rnd){const T=chord.tones,out=[];
+  for(let k=0;k<n;k++){let d;
+    if(src){const m=Math.min(src.length-1,Math.floor(k*src.length/n)),o=ARP_OFF[l.arp];d=src[m]+(o?o[k%o.length]:[0,2,4][Math.floor(rnd()*3)])}
+    else switch(l.arp){
+      case'up':d=T[k%T.length]+L*(Math.floor(k/T.length)%2);break;
+      case'down':d=T[T.length-1-(k%T.length)]+L*(Math.floor(k/T.length)%2);break;
+      case'updown':{const q=T.length>1?2*T.length-2:1,j=k%q;d=T[j<T.length?j:q-j];break}
+      case'rand':d=T[Math.floor(rnd()*T.length)]+(rnd()<.3?L:0);break;
+      case'skip':d=chord.root+ARP_OFF.skip[k%4];break;
+      default:d=chord.root+ARP_OFF.tri[k%4]}
+    out.push(d)}
+  return out}
+function euclidHit(k,n,p,rot){p=clamp(p|0,1,n);const kk=(((k-(rot|0))%n)+n)%n;return((kk*p)%n)<p}
+/* genCycle: returnează {ev:[...], chord} cu timpi absoluți în secunde-spectacol */
+function genCycle(E,ci,t0,len){
+  const S=E.S,L=E.L,chord=chordAt(E,ci),ev=[],cache={};
+  const motif=li=>cache[li]||(cache[li]=melodyDegs(E,S.layers[li],li,ci,chord));
+  S.layers.forEach((l,li)=>{
+    if(!l.on)return;
+    const n=Math.max(1,l.n|0),st=len/n,rnd=rngOf(E.seed,li,ci,3),melRole=l.role==='melody'||l.role==='arp';
+    const dd=melRole?clamp(l.dens*E.dm,0,1):clamp(l.dens,0,1);
+    let degs=null;
+    if(l.role==='melody')degs=motif(li);
+    else if(l.role==='arp')degs=arpDegs(l,n,chord,L,(l.src==='melody'&&E.melIdx>=0)?motif(E.melIdx):null,rnd);
+    for(let k=0;k<n;k++){
+      const r1=rnd(),r2=rnd(),r3=rnd();
+      let on=l.euc?euclidHit(k,n,l.pulses,l.rot):(k===0||r1<dd);
+      if(l.euc&&on&&dd<1&&r1>=dd)on=false;
+      if(!on)continue;
+      const ac=l.group>0?(k%l.group===0):(k===0);
+      const vel=clamp((ac?1:.72)*(1+(r2*2-1)*l.vrand),.12,1.25);
+      let t=t0+k*st;
+      if(l.swing&&k%2===1)t+=l.swing*st*.5;
+      if(l.hum)t+=(r3*2-1)*l.hum/1000;
+      const dur=Math.max(.05,st*l.gate);
+      if(l.role==='chord'){const T=chord.tones,v2=vel/Math.sqrt(T.length);T.forEach((d,i)=>ev.push({t:t+i*.012,li:li,k:k,n:n,deg:d,vel:v2,dur:dur}));continue}
+      let d;
+      if(degs)d=degs[k];
+      else if(l.role==='bass'){const root=chord.root,j=ci*n+k;
+        switch(l.bass){case'root':d=root;break;case'oct':d=root+(j%2?L:0);break;case'walk':d=chord.tones[j%chord.tones.length];break;default:d=(j%2===0)?root:root+E.fifth}}
+      else d=chord.root;
+      ev.push({t:t,li:li,k:k,n:n,deg:d,vel:vel,dur:dur})}});
+  ev.sort((a,b)=>a.t-b.t);return{ev:ev,chord:chord}}
+function beatAt(S,tt,s0){const b=S.bed;if(!(b.beatTo>0))return b.beat;const p=clamp((tt-s0)/Math.max(1,b.rampMin*60),0,1);return b.beat+(b.beatTo-b.beat)*p}
+/* planul rampei pentru unde cerebrale la momentul tt (secunde-spectacol): {b0,b1,dt} */
+function bedPlan(S,tt,s0){const b=S.bed,b0=beatAt(S,tt,s0);if(!(b.beatTo>0))return{b0:b0,b1:b0,dt:0};const rs=Math.max(1,b.rampMin*60),dt=Math.max(0,s0+rs-tt);return{b0:b0,b1:b.beatTo,dt:dt}}
+/* timeline: parcurge ciclurile spectacolului; aplică scenele pe S (mutează S) */
+function makeTimeline(S,hooks){hooks=hooks||{};let t=0,ci=0,si=-1,sT0=0,sDur=0,ended=false;
+  const sc=()=>S.scenes.list;
+  const firstOn=()=>sc().findIndex(s=>s.on);
+  const nextScene=from=>{const n=sc().length;for(let k=1;k<=n;k++){const j=from+k;if(j>=n&&!S.scenes.loop)return -1;const jj=j%n;if(sc()[jj].on)return jj}return -1};
+  const enter=j=>{si=j;const s=sc()[j];applyPatch(S,scenePatch(s));sT0=t;sDur=s.min*60;if(hooks.onScene)hooks.onScene(j,t)};
+  return{get t(){return t},get ci(){return ci},get scene(){return si},get ended(){return ended},
+    next(){
+      if(ended)return null;
+      if(S.macro.dur>0&&t>=S.macro.dur*60-1e-6){ended=true;return null}
+      if(S.scenes.auto&&sc().length){
+        if(si<0){const f=firstOn();if(f>=0)enter(f)}
+        else if(t>=sT0+sDur-1e-6){const j=nextScene(si);if(j<0){ended=true;return null}enter(j)}}
+      const E=effective(S);let len=E.len;
+      const dd=sDur>0?sDur:(S.macro.dur>0?S.macro.dur*60:0);
+      if(E.lenTo>0&&dd>0)len=lerp(E.len,E.lenTo,clamp((t-sT0)/dd,0,1));
+      len=Math.max(.5,len);
+      const rec={ci:ci,t0:t,len:len,E:E,scene:si,sceneT0:sT0,sceneDur:sDur};t+=len;ci++;return rec}}}
+/* ============ VOCI (sinteză aditivă / FM / zgomot) ============ */
+const _noise=new WeakMap();
+function noiseBuf(c){let b=_noise.get(c);if(!b){const n=Math.floor(c.sampleRate*2);b=c.createBuffer(1,n,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;_noise.set(c,b)}return b}
+function envSus(g,t,v,a,dur,r){const hold=t+Math.max(dur,a);g.setValueAtTime(0,t);g.linearRampToValueAtTime(v,t+a);g.setValueAtTime(v,hold);g.linearRampToValueAtTime(0,hold+r)}
+function envPerc(g,t,v,a,d){g.setValueAtTime(0,t);g.linearRampToValueAtTime(v,t+a);g.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(x,type,fr,gain,det,to){const c=x.c,o=c.createOscillator();o.type=type;o.frequency.value=fr;if(det)o.detune.value=det;const g=c.createGain();g.gain.value=gain;o.connect(g);g.connect(to||x.env);o.start(x.t);o.stop(x.end);x.mains.push(o);return o}
+function noiseSrc(x,to,end){const c=x.c,s=c.createBufferSource();s.buffer=noiseBuf(c);s.loop=true;s.connect(to);s.start(x.t,Math.random()*1.5);s.stop(end||x.end);return s}
+const c0=x=>x.c.sampleRate*.45;
+const VOICE_FN={
+ pad(x){const a=x.atk||Math.min(x.dur*.4,1.4),r=x.rel||Math.min(x.dur*.7+.6,3.5);x.end=x.t+Math.max(x.dur,a)+r+.05;envSus(x.env.gain,x.t,x.v,a,x.dur,r);osc(x,'sine',x.f,.45,-x.det);osc(x,'sine',x.f,.45,x.det);osc(x,'triangle',x.f,.1,0)},
+ sine(x){const a=x.atk||.03,d=x.rel||clamp(x.dur*.95,.4,3);x.end=x.t+a+d+.05;envPerc(x.env.gain,x.t,x.v,a,d);osc(x,'sine',x.f,.9,0)},
+ bell(x){const a=x.atk||.004,d=x.rel||clamp(x.dur*1.6,1.4,6);x.end=x.t+a+d+.05;envPerc(x.env.gain,x.t,x.v,a,d);osc(x,'sine',x.f,.62);osc(x,'sine',x.f*2.76,.2);osc(x,'sine',x.f*5.4,.08);osc(x,'sine',x.f*1.004,.1,x.det)},
+ pluck(x){const a=x.atk||.004,d=x.rel||clamp(x.dur*.9,.35,1.6);x.end=x.t+a+d+.05;const fl=x.c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(Math.min(x.f*7,12000,c0(x)),x.t);fl.frequency.exponentialRampToValueAtTime(Math.max(x.f*1.3,200),x.t+d*.6);fl.connect(x.env);envPerc(x.env.gain,x.t,x.v,a,d);osc(x,'triangle',x.f,.7,0,fl);osc(x,'sine',x.f*2,.2,0,fl)},
+ organ(x){const c=x.c,a=x.atk||.06,r=x.rel||.25;x.end=x.t+Math.max(x.dur,a)+r+.05;envSus(x.env.gain,x.t,x.v,a,x.dur,r);
+  const tr=c.createGain();tr.gain.value=.95;tr.connect(x.env);const lf=c.createOscillator();lf.frequency.value=5.5;const lg=c.createGain();lg.gain.value=.05;lf.connect(lg);lg.connect(tr.gain);lf.start(x.t);lf.stop(x.end);
+  [[1,.5],[2,.25],[3,.12],[4,.08],[6,.05]].forEach(p=>{if(x.f*p[0]<16000)osc(x,'sine',x.f*p[0],p[1],0,tr)})},
+ bowl(x){const a=x.atk||.01,d=x.rel||clamp(x.dur*3,3,12);x.end=x.t+a+d+.05;envPerc(x.env.gain,x.t,x.v,a,d);
+  [[1,.55],[2.71,.3],[5.15,.15],[8.46,.06]].forEach((p,i)=>{if(x.f*p[0]<15000){osc(x,'sine',x.f*p[0],p[1],0);osc(x,'sine',x.f*p[0]+.6+i*.25,p[1]*.7,0)}})},
+ glass(x){const a=x.atk||.08,d=x.rel||clamp(x.dur*2,2,8);x.end=x.t+a+d+.05;envPerc(x.env.gain,x.t,x.v,a,d);osc(x,'sine',x.f,.55,-x.det);osc(x,'sine',x.f,.4,x.det);osc(x,'sine',x.f*2,.18,3);osc(x,'sine',x.f*3,.08,-3)},
+ fm(x){const c=x.c,a=x.atk||.005,d=x.rel||clamp(x.dur*1.2,.5,3);x.end=x.t+a+d+.05;envPerc(x.env.gain,x.t,x.v,a,d);
+  const car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),cg=c.createGain();car.type='sine';car.frequency.value=x.f;mod.type='sine';mod.frequency.value=x.f*2;
+  mg.gain.setValueAtTime(x.f*2.2,x.t);mg.gain.exponentialRampToValueAtTime(x.f*.05,x.t+a+d*.7);mod.connect(mg);mg.connect(car.frequency);cg.gain.value=.8;car.connect(cg);cg.connect(x.env);
+  car.start(x.t);mod.start(x.t);car.stop(x.end);mod.stop(x.end);x.mains.push(car)},
+ choir(x){const c=x.c,a=x.atk||.28,r=x.rel||.7;x.end=x.t+Math.max(x.dur,a)+r+.05;envSus(x.env.gain,x.t,x.v,a,x.dur,r);
+  const src=c.createGain(),sum=c.createGain();src.gain.value=1;sum.gain.value=1;sum.connect(x.env);
+  osc(x,'sawtooth',x.f,.5,-x.det,src);osc(x,'sawtooth',x.f,.5,x.det,src);
+  [[800,10,3.2],[1150,10,2],[2900,12,.8]].forEach(p=>{const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=p[0];bp.Q.value=p[1];const g=c.createGain();g.gain.value=p[2];src.connect(bp);bp.connect(g);g.connect(sum)})},
+ heart(x){const c=x.c,gap=clamp(x.dur*.33,.12,.34),base=clamp(x.f/6,40,90);x.end=x.t+gap+.4;x.env.gain.setValueAtTime(x.v*1.6,x.t);
+  const th=(tt,v,fr)=>{const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(fr*1.6,tt);o.frequency.exponentialRampToValueAtTime(fr*.62,tt+.12);const g=c.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.006);g.gain.exponentialRampToValueAtTime(.0001,tt+.24);o.connect(g);g.connect(x.env);o.start(tt);o.stop(tt+.3)};
+  th(x.t,1,base);th(x.t+gap,.7,base*1.12)},
+ breath(x){const c=x.c,a=x.atk||x.dur*.45,r=x.rel||x.dur*.55;x.end=x.t+a+r+.1;envSus(x.env.gain,x.t,x.v,a,a,r);
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(clamp(x.f*2,250,1500),x.t);bp.frequency.linearRampToValueAtTime(clamp(x.f*4,500,3500),x.t+a);bp.frequency.linearRampToValueAtTime(clamp(x.f*2,250,1500),x.t+a+r);bp.Q.value=.8;
+  const g=c.createGain();g.gain.value=1.4;bp.connect(g);g.connect(x.env);noiseSrc(x,bp)},
+ tick(x){const c=x.c;x.end=x.t+.12;envPerc(x.env.gain,x.t,x.v,.001,.06);const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=clamp(x.f*4,800,6000);bp.Q.value=4;const g=c.createGain();g.gain.value=2;bp.connect(g);g.connect(x.env);noiseSrc(x,bp);osc(x,'sine',x.f*2,.3,0)}
+};
+/* voice: creează lanțul (env → lowpass(luminozitate) → pan → dst) și sintetizează nota; returnează momentul final */
+const VOICE_TRIM={pad:.8,sine:1.6,bell:1.5,pluck:2,organ:.9,bowl:1,glass:1.5,fm:1.6,choir:1,heart:1.4,breath:1,tick:2};
+function voice(c,dst,t,f,dur,v,l,pan){
+  const fn=VOICE_FN[l.voice]||VOICE_FN.sine,env=c.createGain();env.gain.value=0;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=clamp(f*(1.5+l.bri*20),200,Math.min(18000,c.sampleRate*.45));lp.Q.value=.5;env.connect(lp);
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);lp.connect(p);p.connect(dst)}else lp.connect(dst);
+  const x={c:c,env:env,t:t,f:f,dur:dur,v:v*(VOICE_TRIM[l.voice]||1),end:t+dur+1,det:l.det,atk:l.atk,rel:l.rel,bri:l.bri,mains:[]};
+  fn(x);
+  if(l.vib>0&&x.mains.length){const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=5.2;lg.gain.value=l.vib*30;lf.connect(lg);x.mains.forEach(o=>lg.connect(o.detune));lf.start(t);lf.stop(x.end)}
+  return x.end}
+/* clic de calibrare */
+function clickVoice(c,dst,t,hi){const env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.5,t+.002);env.gain.exponentialRampToValueAtTime(.0001,t+.09);env.connect(dst);
+  const o=c.createOscillator();o.type='sine';o.frequency.value=hi?1760:1000;o.connect(env);o.start(t);o.stop(t+.1)}
+/* poziționare în spațiu */
+function panOf(S,l,li,ev,tAbs,len){
+  let p=0;const w=S.space.width;
+  if(l.pan==='fixed')p=l.panv;
+  else switch(S.space.mode){
+    case'alt':p=li===0&&l.role==='bass'?0:(ev.k%2?1:-1)*w*(li%2?.65:1)*.8;break;
+    case'circ':p=Math.sin(TAU*(ev.k/ev.n+li/Math.max(3,S.layers.length)))*w;break;
+    case'orbit':p=Math.sin(TAU*(tAbs/(len*4)+li*.37+ev.k/ev.n*.25))*w;break;
+    case'rand':p=(rngOf(S.seed,li,ev.k,Math.floor(tAbs*10))()*2-1)*w;break;
+    default:p=0}
+  if(S.sync.on&&S.sync.pan==='L')p=-1;else if(S.sync.on&&S.sync.pan==='R')p=1;else if(S.sync.on&&S.sync.pan==='C')p=0;
+  return clamp(p,-1,1)}
+/* ============ RIG: graful audio (master, efecte, straturi, unde cerebrale, câmp de frecvențe) ============ */
+function buildIR(c,size,damp,pre){const sr=c.sampleRate,n=Math.max(8,Math.floor(sr*clamp(size,.3,12))),b=c.createBuffer(2,n,sr),pd=Math.min(n-2,Math.floor(sr*clamp(pre,0,.2)));
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=pd;i<n;i++){const k=(i-pd)/(n-pd),a=lerp(1,1-clamp(damp,0,1)*.93,k);y+=a*((Math.random()*2-1)-y);d[i]=y*Math.pow(1-k,2.4)}}
+  return b}
+const cs=(p,t)=>p.cancelScheduledValues(t+1e-4);
+function makeBed(c,out){
+  const mk=(type,f)=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;return o},all=[];
+  const G=()=>{const g=c.createGain();g.gain.value=0;g.connect(out);return g};
+  const gB=G(),gM=G(),gI=G();
+  const bl=mk('sine',136),br=mk('sine',136),mer=c.createChannelMerger(2);bl.connect(mer,0,0);br.connect(mer,0,1);mer.connect(gB);
+  const ml=mk('sine',136),mr=mk('sine',136),mh=c.createGain();mh.gain.value=.5;ml.connect(mh);mr.connect(mh);mh.connect(gM);
+  const ic=mk('sine',136),am=c.createGain();ic.connect(am);am.connect(gI);
+  const lS=mk('sine',7),lT=mk('triangle',7),lQ=mk('square',7),qf=c.createBiquadFilter();qf.type='lowpass';qf.frequency.value=90;lQ.connect(qf);
+  const gS=c.createGain(),gT=c.createGain(),gQ=c.createGain(),sum=c.createGain();[gS,gT,gQ].forEach(g=>g.gain.value=0);
+  lS.connect(gS);lT.connect(gT);qf.connect(gQ);gS.connect(sum);gT.connect(sum);gQ.connect(sum);sum.connect(am.gain);
+  [bl,br,ml,mr,ic,lS,lT,lQ].forEach(o=>{o.start();all.push(o)});
+  return{
+    update(t,S,plan,on){const B=S.bed,carr=B.carrier,lvl=on?B.level:0,m=B.mode,b0=plan.b0,b1=plan.b1,te=t+plan.dt;
+      const F=(p,v0,v1)=>{cs(p,t);p.setValueAtTime(v0,t);if(te>t&&Math.abs(v1-v0)>1e-6)p.linearRampToValueAtTime(v1,te)};
+      F(bl.frequency,carr-b0/2,carr-b1/2);F(br.frequency,carr+b0/2,carr+b1/2);F(ml.frequency,carr-b0/2,carr-b1/2);F(mr.frequency,carr+b0/2,carr+b1/2);F(ic.frequency,carr,carr);
+      F(lS.frequency,b0,b1);F(lT.frequency,b0,b1);F(lQ.frequency,b0,b1);
+      qf.frequency.setValueAtTime(clamp(b0*6,30,400),t);
+      const G2=(g,v)=>{cs(g.gain,t);g.gain.setTargetAtTime(v,t,.5)},d=clamp(B.depth,0,1);
+      G2(gB,m==='bin'?lvl:0);G2(gM,m==='mon'?lvl:0);G2(gI,m==='iso'?lvl:0);
+      cs(am.gain,t);am.gain.setTargetAtTime(1-d/2,t,.3);
+      G2(gS,B.shape==='sine'?d/2:0);G2(gT,B.shape==='tri'?d/2:0);G2(gQ,B.shape==='sq'?d/2:0)},
+    stop(t){all.forEach(o=>{try{o.stop(t)}catch(e){}})}}}
+function makeField(c,out){
+  const fo=c.createGain();fo.gain.value=0;fo.connect(out);const fg=c.createGain();fg.gain.value=1;fg.connect(fo);
+  const lfo=c.createOscillator();lfo.setPeriodicWave(c.createPeriodicWave(new Float32Array([0,-1]),new Float32Array([0,0])));lfo.frequency.value=1/12;
+  const lg=c.createGain();lg.gain.value=0;lfo.connect(lg);lg.connect(fg.gain);
+  const tg=[],os=[];let started=false;
+  BEN.forEach(b=>{const g=c.createGain();g.gain.value=0;g.connect(fg);tg.push(g);
+    [-1,1].forEach(s=>{const o=c.createOscillator();o.type='sine';o.frequency.value=b[0];const m=c.createGain();m.gain.value=.5;o.connect(m);
+      if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=s*.6;m.connect(p);p.connect(g)}else m.connect(g);o.start();os.push({o:o,s:s})})});
+  return{
+    update(t,S,on){const F=S.field,en=on&&F.on;let cnt=0;F.tones.forEach(v=>{if(v>0)cnt++});const norm=cnt?1/Math.sqrt(cnt):1,dep=F.breath?clamp(F.bdepth,0,1):0;
+      tg.forEach((g,i)=>{cs(g.gain,t);g.gain.setTargetAtTime(en?clamp(F.tones[i]||0,0,1):0,t,.8)});
+      cs(fo.gain,t);fo.gain.setTargetAtTime(en?F.level*norm:0,t,.8);
+      cs(fg.gain,t);fg.gain.setTargetAtTime(1-dep/2,t,.5);cs(lg.gain,t);lg.gain.setTargetAtTime(dep/2,t,.5);
+      os.forEach(x=>x.o.detune.setTargetAtTime(x.s*F.spread/2,t,.5))},
+    cycle(t,len,S){if(!started){lfo.start(t);started=true}lfo.frequency.setValueAtTime(clamp(Math.round(S.field.bmul)||1,1,24)/len,t)},
+    stop(t){try{lfo.stop(t)}catch(e){}os.forEach(x=>{try{x.o.stop(t)}catch(e){}})}}}
+function makeRig(c,S,opt){opt=opt||{};
+  const R={c:c,irKey:'',lb:[],hold:false,monoOn:null};
+  R.sum=c.createGain();
+  R.hp=c.createBiquadFilter();R.hp.type='highpass';R.hp.Q.value=.7;
+  R.e1=c.createBiquadFilter();R.e1.type='lowshelf';R.e1.frequency.value=140;
+  R.e2=c.createBiquadFilter();R.e2.type='peaking';R.e2.frequency.value=1000;R.e2.Q.value=.8;
+  R.e3=c.createBiquadFilter();R.e3.type='highshelf';R.e3.frequency.value=5000;
+  R.comp=c.createDynamicsCompressor();R.comp.knee.value=18;R.comp.attack.value=.01;R.comp.release.value=.3;
+  R.mono=c.createGain();R.mono.channelCount=1;R.mono.channelCountMode='explicit';R.mono.channelInterpretation='speakers';
+  R.master=c.createGain();R.master.gain.value=0;
+  R.sum.connect(R.hp);R.hp.connect(R.e1);R.e1.connect(R.e2);R.e2.connect(R.e3);R.e3.connect(R.comp);R.master.connect(c.destination);
+  R.setMono=function(on){if(R.monoOn===on)return;try{R.comp.disconnect()}catch(e){}try{R.mono.disconnect()}catch(e){}if(on){R.comp.connect(R.mono);R.mono.connect(R.master)}else R.comp.connect(R.master);R.monoOn=on};
+  R.setMono(false);
+  if(opt.analyser){R.an=c.createAnalyser();R.an.fftSize=4096;R.an.smoothingTimeConstant=.82;R.master.connect(R.an)}
+  R.revIn=c.createGain();R.conv=c.createConvolver();R.revOut=c.createGain();R.revIn.connect(R.conv);R.conv.connect(R.revOut);R.revOut.connect(R.sum);
+  R.dIn=c.createGain();R.dly=c.createDelay(10);R.dTone=c.createBiquadFilter();R.dTone.type='lowpass';R.dFb=c.createGain();R.dOut=c.createGain();
+  R.dIn.connect(R.dly);R.dly.connect(R.dTone);R.dTone.connect(R.dFb);R.dFb.connect(R.dly);R.dTone.connect(R.dOut);R.dOut.connect(R.sum);
+  for(let i=0;i<MAXL;i++){const b={in:c.createGain(),dry:c.createGain(),rev:c.createGain(),dl:c.createGain()};
+    b.in.gain.value=0;b.rev.gain.value=0;b.dl.gain.value=0;b.in.connect(b.dry);b.dry.connect(R.sum);b.in.connect(b.rev);b.rev.connect(R.revIn);b.in.connect(b.dl);b.dl.connect(R.dIn);R.lb.push(b)}
+  R.bedOut=c.createGain();R.bedOut.connect(R.sum);R.bed=makeBed(c,R.bedOut);R.field=makeField(c,R.sum);
+  R.setIR=function(rev,now){const key=[rev.size,rev.damp,rev.pre].join('|');if(key===R.irKey)return;R.irKey=key;
+    const build=()=>{try{R.conv.buffer=buildIR(c,rev.size,rev.damp,rev.pre)}catch(e){}};if(now)build();else{clearTimeout(R._irT);R._irT=setTimeout(build,300)}};
+  R.audible=function(S,i,mask){const l=S.layers[i];if(!l)return false;if(mask&&mask.layers&&mask.layers[i]===false)return false;
+    const any=S.layers.some(x=>x.on&&x.solo);return l.on&&!l.mute&&(!any||l.solo)&&(!S.sync.on||S.sync.mask[i]!==false)};
+  /* apply: setează toți parametrii din S la momentul t (len = lungimea ciclului curent; mask = pentru stems) */
+  R.apply=function(S,t,len,mask,plan,tx){mask=mask||{};const tb=tx==null?t:tx;const X=S.fx,T=(p,v,tc)=>{cs(p,t);p.setTargetAtTime(v,t,tc||.08)};
+    if(!R.hold)T(R.master.gain,Math.pow(clamp(X.master,0,1),1.6),.1);
+    T(R.hp.frequency,clamp(X.hp,10,300));T(R.e1.gain,clamp(X.eq.lo,-18,18));T(R.e2.gain,clamp(X.eq.mid,-18,18));T(R.e3.gain,clamp(X.eq.hi,-18,18));
+    R.comp.threshold.value=clamp(X.cth,-60,0);R.comp.ratio.value=clamp(X.cr,1,20);R.setMono(!!X.mono);
+    T(R.revOut.gain,clamp(X.rev.mix,0,1)*1.3);
+    const D=X.dly;T(R.dly.delayTime,clamp(len/Math.max(1,D.div)*Math.max(1,D.mult),.01,9.9),.15);T(R.dFb.gain,clamp(D.fb,0,.92));T(R.dTone.frequency,clamp(D.tone,200,Math.min(12000,c.sampleRate*.45)));T(R.dOut.gain,D.on?clamp(D.mix,0,1):0);
+    for(let i=0;i<MAXL;i++){const l=S.layers[i],b=R.lb[i];if(!l){T(b.in.gain,0);continue}
+      T(b.in.gain,R.audible(S,i,mask)?l.vol:0,.05);T(b.rev.gain,clamp(l.rev,0,1),.1);T(b.dl.gain,clamp(l.dly,0,1),.1)}
+    if(plan)R.bed.update(tb,S,plan,mask.bed!==false);
+    R.field.update(tb,S,mask.field!==false)};
+  return R}
+/* ============ MOTOR LIVE (planificare cu anticipare, sincronizare pe ceas) ============ */
+const LV={ctx:null,rig:null,tl:null,T0:0,queue:[],cycles:[],voices:[],noteLog:[],curNote:null,timer:null,endTimer:null,running:false,ending:false,paused:false,
+  sceneIdx:-1,sceneT0:0,lastScene:undefined,startAtMs:0,notes:0,skipped:0,wake:null,chord:null};
+const LOOK=1.2,AHEAD=.8;
+function actMap(S,ev){const a=S.layers.map(()=>({}));ev.forEach(e=>{if(a[e.li])a[e.li][e.k]=e.deg});return a}
+function currentCycle(now){for(let i=LV.cycles.length-1;i>=0;i--){const c=LV.cycles[i];if(now>=c.start&&now<c.start+c.len)return c}return null}
+async function acquireWake(){try{if(navigator.wakeLock&&!LV.wake)LV.wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseWake(){try{LV.wake&&LV.wake.release()}catch(e){}LV.wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LV.running)acquireWake()});
+async function liveStart(opt){
+  if(LV.running)return;opt=opt||{};
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){toast(T('Web Audio nu este disponibil în acest browser.'));return}
+  const c=new AC({latencyHint:'playback'});try{await c.resume()}catch(e){}
+  const now=c.currentTime;LV.ctx=c;LV.rig=makeRig(c,S,{analyser:true});
+  let startAtMs=Date.now()+350;if(S.sync.on&&opt.startAtMs&&(opt.startAtMs>Date.now()||S.sync.late))startAtMs=opt.startAtMs;
+  LV.startAtMs=startAtMs;LV.T0=now+(startAtMs-Date.now())/1000+(S.sync.on?S.sync.off/1000:0);
+  Object.assign(LV,{queue:[],cycles:[],voices:[],noteLog:[],curNote:null,ending:false,paused:false,sceneIdx:-1,sceneT0:0,lastScene:undefined,notes:0,skipped:0,chord:null});
+  LV.tl=makeTimeline(S,{onScene:(j,t)=>{LV.sceneIdx=j;LV.sceneT0=t;if(typeof onSceneUI==='function')onSceneUI(j)}});
+  LV.rig.setIR(S.fx.rev,true);
+  const E0=effective(S);LV.rig.apply(S,now,E0.len,null,bedPlan(S,0,0),Math.max(now,LV.T0));
+  const tg=Math.pow(clamp(S.fx.master,0,1),1.6),mg=LV.rig.master.gain;mg.cancelScheduledValues(now);mg.setValueAtTime(0,now);mg.setTargetAtTime(tg,now,.8);
+  LV.running=true;LV.timer=setInterval(liveTick,40);liveTick();acquireWake();log('start sr='+c.sampleRate+' T0='+LV.T0.toFixed(2));
+  if(typeof onLiveState==='function')onLiveState()}
+function applyAt(tw,len){const showT=Math.max(0,tw-LV.T0);LV.rig.setIR(S.fx.rev,false);LV.rig.apply(S,tw,len,null,bedPlan(S,showT,LV.sceneT0),tw)}
+function beginEnd(tAbs,fade){if(LV.ending)return;LV.ending=true;fade=fade||4;const r=LV.rig,c=LV.ctx;r.hold=true;
+  try{r.master.gain.cancelScheduledValues(tAbs-.01);r.master.gain.setTargetAtTime(0,tAbs,fade/3.3)}catch(e){}
+  LV.endTimer=setTimeout(()=>liveStop(.3),Math.max(0,tAbs-c.currentTime+fade+.4)*1000)}
+function liveTick(){
+  if(!LV.running||LV.paused)return;
+  const c=LV.ctx,rig=LV.rig,now=c.currentTime;let guard=0;
+  while(!LV.ending&&LV.T0+LV.tl.t<now+LOOK&&guard++<20000){
+    const rec=LV.tl.next();
+    if(!rec){beginEnd(Math.max(now,LV.T0+LV.tl.t));break}
+    const tAbs=LV.T0+rec.t0;
+    if(tAbs+rec.len<now-.05){LV.skipped++;continue}
+    if(rec.scene!==LV.lastScene){LV.lastScene=rec.scene;applyAt(Math.max(now,tAbs),rec.len)}
+    const g=genCycle(rec.E,rec.ci,rec.t0,rec.len);LV.chord=g.chord;
+    LV.cycles.push({start:tAbs,len:rec.len,ci:rec.ci,scene:rec.scene,chord:g.chord,n:S.layers.map(l=>l.n),act:actMap(S,g.ev),cols:S.layers.map(l=>l.on&&!l.mute)});
+    if(LV.cycles.length>8)LV.cycles.shift();
+    rig.field.cycle(Math.max(now,tAbs),rec.len,S);
+    for(const e of g.ev)LV.queue.push({e:e,t:LV.T0+e.t,len:rec.len})}
+  const E=effective(S);
+  while(LV.queue.length&&LV.queue[0].t<now+AHEAD){
+    const q=LV.queue.shift(),e=q.e;if(q.t<now-.03)continue;
+    const l=S.layers[e.li];if(!l||!rig.audible(S,e.li))continue;
+    const f=degFreq(e.deg,l.oct,E.R,E.root);if(!(f>=20&&f<=16000))continue;
+    const endT=voice(c,rig.lb[e.li].in,q.t,f,e.dur,e.vel*.5,l,panOf(S,l,e.li,e,q.t,q.len));
+    LV.notes++;LV.voices.push(endT);if(l.role==='melody')LV.noteLog.push({t:q.t,f:f})}
+  if(LV.voices.length>200||guard>1)LV.voices=LV.voices.filter(x=>x>now)}
+function liveApply(){if(!LV.running||!LV.rig)return;const now=LV.ctx.currentTime,cur=currentCycle(now);applyAt(now,cur?cur.len:effective(S).len)}
+function liveStop(fade){if(!LV.running)return;fade=fade==null?.4:fade;const c=LV.ctx,r=LV.rig;LV.running=false;clearInterval(LV.timer);clearTimeout(LV.endTimer);
+  try{r.master.gain.cancelScheduledValues(c.currentTime);r.master.gain.setTargetAtTime(0,c.currentTime,Math.max(.03,fade/3));r.bed.stop(c.currentTime+fade+.6);r.field.stop(c.currentTime+fade+.6)}catch(e){}
+  setTimeout(()=>{try{c.close()}catch(e){}},(fade+1.4)*1000);releaseWake();LV.cycles=[];if(typeof onLiveState==='function')onLiveState()}
+function liveFade(sec){if(!LV.running)return;const c=LV.ctx;beginEnd(c.currentTime,sec||8);toast(Tf('Fade-out {0} s…',sec||8))}
+async function livePause(){if(!LV.running)return;if(LV.paused){await LV.ctx.resume();LV.paused=false}else{await LV.ctx.suspend();LV.paused=true}if(typeof onLiveState==='function')onLiveState()}
+/* test de ceas: clic la fiecare secundă întreagă a ceasului de perete (aliniere după ureche între telefoane) */
+let CT=null;
+function clockTest(){
+  if(CT){try{CT.c.close()}catch(e){}clearTimeout(CT.to);CT=null;toast(T('Test de ceas oprit.'));return}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const c=new AC();c.resume();const out=c.createGain();out.gain.value=.6;out.connect(c.destination);
+  const d0=Date.now(),t0=c.currentTime,first=Math.ceil(d0/1000)*1000,off=(S.sync.on?S.sync.off:0)/1000;
+  for(let i=0;i<40;i++){const ms=first+i*1000;clickVoice(c,out,t0+(ms-d0)/1000+off,Math.floor(ms/1000)%10===0)}
+  CT={c:c,to:setTimeout(()=>{try{c.close()}catch(e){}CT=null},42000)};toast(T('Test de ceas: clic la fiecare secundă; tonul înalt la fiecare 10 s.'))}
+/* ============ EXPORT: WAV, stems (ZIP), MIDI, fișă de scene, JSON/cod ============ */
+const XP={mins:5,sr:44100,bits:16,stems:false};
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function expStatus(m){document.querySelectorAll('.expst').forEach(e=>{e.textContent=m})}
+const slug=()=>(S.name||'cadenta').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._ -]+/g,'').trim().replace(/\s+/g,'-')||'cadenta';
+/* randare offline; mask: {layers:[bool], bed:bool, field:bool} (pentru stems) */
+async function renderShow(S0,o){
+  const S2=cl(S0);S2.sync.on=false;let total=Math.round(o.mins*60);if(S2.macro.dur>0)total=Math.min(total,Math.round(S2.macro.dur*60));
+  const sr=o.sr||44100,oc=new OfflineAudioContext(2,Math.max(sr,Math.ceil(total*sr)),sr),mask=o.mask||{};
+  const rig=makeRig(oc,S2,{});rig.setIR(S2.fx.rev,true);
+  try{rig.master.disconnect()}catch(e){}const fade=oc.createGain();rig.master.connect(fade);fade.connect(oc.destination);
+  const tgt=1;fade.gain.setValueAtTime(0,0);fade.gain.linearRampToValueAtTime(tgt,Math.min(2,total/4));fade.gain.setValueAtTime(tgt,Math.max(.1,total-3));fade.gain.linearRampToValueAtTime(0,total);
+  const tl=makeTimeline(S2,{});let rec,last;
+  while((rec=tl.next())&&rec.t0<total){
+    if(rec.scene!==last){last=rec.scene;rig.apply(S2,rec.t0,rec.len,mask,bedPlan(S2,rec.t0,rec.sceneT0),rec.t0)}
+    const g=genCycle(rec.E,rec.ci,rec.t0,rec.len),E=rec.E;rig.field.cycle(rec.t0,rec.len,S2);
+    for(const e of g.ev){if(e.t>=total)continue;const l=S2.layers[e.li];if(!l||!rig.audible(S2,e.li,mask))continue;const f=degFreq(e.deg,l.oct,E.R,E.root);if(!(f>=20&&f<=16000))continue;
+      voice(oc,rig.lb[e.li].in,e.t,f,e.dur,e.vel*.5,l,panOf(S2,l,e.li,e,e.t,rec.len))}}
+  rig.bed.stop(total);rig.field.stop(total);
+  return await oc.startRendering()}
+function wavBytes(buf,bits){bits=bits===24?24:16;const ch=buf.numberOfChannels,n=buf.length,sr=buf.sampleRate,bp=bits/8,ab=new ArrayBuffer(44+n*ch*bp),v=new DataView(ab);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*ch*bp,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*bp,true);v.setUint16(32,ch*bp,true);v.setUint16(34,bits,true);w(36,'data');v.setUint32(40,n*ch*bp,true);
+  const d=[];for(let c=0;c<ch;c++)d.push(buf.getChannelData(c));let o=44;
+  for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=clamp(d[c][i],-1,1);if(bits===16){v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}else{const q=Math.round(s<0?s*8388608:s*8388607);v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}}
+  return new Uint8Array(ab)}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=n=>new Uint8Array([n&255,(n>>8)&255]),u32=n=>new Uint8Array([n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255]);
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=[u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x5C21),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),nm];
+    parts.push(...lh,f.data);const lhLen=lh.reduce((a,x)=>a+x.length,0);
+    cen.push(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x5C21),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off),nm);
+    off+=lhLen+sz}
+  const cdLen=cen.reduce((a,x)=>a+x.length,0);
+  const end=[u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cdLen),u32(off),u16(0)];
+  return new Blob([...parts,...cen,...end],{type:'application/zip'})}
+async function doExportWav(){
+  const ok=typeof OfflineAudioContext!=='undefined';if(!ok){expStatus(T('OfflineAudioContext indisponibil.'));return}
+  const maxMin=Math.max(1,Math.floor(900e6/(XP.sr*8*60)));if(XP.mins>maxMin){expStatus(Tf('Prea lung pentru memoria browserului: la {0} Hz poți exporta cel mult {1} min.',XP.sr,maxMin));return}
+  try{expStatus(T('Se randează…'));await new Promise(r=>setTimeout(r,30));
+    const buf=await renderShow(S,{mins:XP.mins,sr:XP.sr});dl(new Blob([wavBytes(buf,XP.bits)],{type:'audio/wav'}),slug()+'-'+XP.mins+'min.wav');expStatus(T('Gata — fișier descărcat.'))}
+  catch(e){expStatus(T('Eroare la randare: ')+(e&&e.message||e))}}
+async function doExportStems(){
+  try{const names=[],jobs=[];const mins=Math.min(XP.mins,5);
+    S.layers.forEach((l,i)=>jobs.push({n:'strat'+(i+1)+'-'+(l.name||l.role)+'-'+l.voice,mask:{layers:S.layers.map((_,j)=>j===i),bed:false,field:false}}));
+    jobs.push({n:'unde-cerebrale',mask:{layers:S.layers.map(()=>false),bed:true,field:false}});
+    jobs.push({n:'camp-de-frecvente',mask:{layers:S.layers.map(()=>false),bed:false,field:true}});
+    jobs.push({n:'mix-complet',mask:{}});
+    const files=[];let k=0;
+    for(const j of jobs){k++;expStatus(Tf('Stem {0}/{1}: {2}…',k,jobs.length,j.n));await new Promise(r=>setTimeout(r,30));
+      const buf=await renderShow(S,{mins:mins,sr:XP.sr,mask:j.mask});files.push({name:j.n.replace(/[^A-Za-z0-9._-]+/g,'_')+'.wav',data:wavBytes(buf,XP.bits)})}
+    files.push({name:'cadenta-config.json',data:new TextEncoder().encode(JSON.stringify(S,null,1))});
+    dl(zipStore(files),slug()+'-stems.zip');expStatus(T('Gata — ZIP descărcat.')+(XP.mins>5?' '+T('(stems limitate la 5 min)'):''))}
+  catch(e){expStatus(T('Eroare la randare: ')+(e&&e.message||e))}}
+/* ---- MIDI ---- */
+function vlq(n){const b=[n&127];while((n>>=7)>0)b.unshift((n&127)|128);return b}
+const GM_PROG={pad:89,bell:14,pluck:45,sine:79,organ:19,bowl:112,glass:98,fm:4,choir:52,heart:116,breath:121,tick:115};
+function buildMidi(S0,mins){
+  const S2=cl(S0);S2.sync.on=false;const PPQ=960,TPC=PPQ*4,total=Math.min(mins*60,3600),tl=makeTimeline(S2,{}),tr=S2.layers.map(()=>[]),tempo=[];let lastUs=0,rec;
+  while((rec=tl.next())&&rec.t0<total){const g=genCycle(rec.E,rec.ci,rec.t0,rec.len),base=rec.ci*TPC,us=Math.round(rec.len*1e6/4);if(us!==lastUs){tempo.push([base,us]);lastUs=us}
+    for(const e of g.ev){const l=rec.E.S.layers[e.li];if(!l||l.mute)continue;const f=degFreq(e.deg,l.oct,rec.E.R,rec.E.root),m=69+12*Math.log2(f/440),note=Math.round(m);if(note<0||note>127)continue;
+      const bend=clamp(8192+Math.round((m-note)/2*8192),0,16383),ch=e.li<9?e.li:e.li+1,ts=base+Math.round((e.t-rec.t0)/rec.len*TPC),te=ts+Math.max(30,Math.round(e.dur/rec.len*TPC*.95)),vel=clamp(Math.round(e.vel*80),1,127);
+      tr[e.li].push([ts,1,[0xE0|ch,bend&127,bend>>7]],[ts,2,[0x90|ch,note,vel]],[te,0,[0x80|ch,note,0]])}}
+  const chunk=(id,bytes)=>{const n=bytes.length;return[...id.split('').map(c=>c.charCodeAt(0)),(n>>>24)&255,(n>>16)&255,(n>>8)&255,n&255,...bytes]};
+  const meta=(t,txt)=>{const b=Array.from(new TextEncoder().encode(txt));return[0,0xFF,t,...vlq(b.length),...b]};
+  const mk=(evs,pre)=>{evs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=pre.slice();let tk=0;for(const e of evs){out.push(...vlq(e[0]-tk),...e[2]);tk=e[0]}out.push(0,0xFF,0x2F,0);return chunk('MTrk',out)};
+  const t0=[0,0xFF,0x58,4,4,2,24,8].slice(0);const pre0=[...meta(3,'CADENTA'),...t0];
+  const te=tempo.map(x=>[x[0],0,[0xFF,0x51,3,(x[1]>>16)&255,(x[1]>>8)&255,x[1]&255]]);
+  const tracks=[mk(te,pre0)];
+  S2.layers.forEach((l,i)=>{const ch=i<9?i:i+1;const pre=[...meta(3,(l.name||l.role)+' 1:'+l.n),0,0xB0|ch,101,0,0,0xB0|ch,100,0,0,0xB0|ch,6,2,0,0xB0|ch,38,0,0,0xC0|ch,GM_PROG[l.voice]||0];tracks.push(mk(tr[i],pre))});
+  const head=chunk('MThd',[0,1,0,tracks.length,(PPQ>>8)&255,PPQ&255]);
+  return new Uint8Array([...head,...tracks.flat()])}
+function doExportMidi(){try{dl(new Blob([buildMidi(S,XP.mins)],{type:'audio/midi'}),slug()+'.mid');expStatus(T('Gata — MIDI descărcat (microtonalitate prin pitch-bend ±2 semitonuri).'))}catch(e){expStatus(T('Eroare: ')+e.message)}}
+/* ---- fișă de scene, JSON, cod ---- */
+function cueSheet(S0){const S2=cl(S0);S2.sync.on=false;const H=['#','Scenă','Start','Durată (min)','Ciclu (s)','Ciclu final (s)','Rădăcină (Hz)','Scală','Unde','Pulsație (Hz)','Pulsație final (Hz)','Straturi'].map(T),rows=[H];
+  const row=(i,nm,t,min)=>[i,nm,fmtT(t),min,S2.cycle,S2.cycleTo||'',S2.root,T(scaleName(S2.scale)),S2.bed.mode,S2.bed.beat,S2.bed.beatTo||'',S2.layers.filter(l=>l.on).map(l=>'1:'+l.n+' '+l.voice).join(' + ')];
+  if(!S2.scenes.auto)rows.push(row(1,S2.name||T('Setări curente'),0,S2.macro.dur||''));
+  else{let t=0,i=0;for(const sc of S2.scenes.list){if(!sc.on)continue;applyPatch(S2,scenePatch(sc));rows.push(row(++i,sc.name,t,sc.min));t+=sc.min*60}}
+  return'\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n')}
+function doExportCue(){dl(new Blob([cueSheet(S)],{type:'text/csv;charset=utf-8'}),slug()+'-scene.csv');expStatus(T('Gata — fișă de scene descărcată.'))}
+function doExportJson(){dl(new Blob([JSON.stringify({app:'CADENTA',v:2,state:S},null,1)],{type:'application/json'}),slug()+'-config.json');expStatus(T('Gata — configurație salvată.'))}
+const shareCode=()=>b64e(JSON.stringify(S));
+function loadCode(code){try{const raw=JSON.parse(b64d(code.trim().replace(/^.*#c=/,'')));return normalizeState(raw.state||raw)}catch(e){return null}}
+/* ============ UI: nucleu (controale declarative, niveluri, transport, stare) ============ */
+let S=null,UID=0;const BINDS=[];let LBINDS=[];
+function h(tag,p){const e=document.createElement(tag);if(p)for(const a in p){const v=p[a];if(v==null||v===false)continue;
+    if(a==='class')e.className=v;else if(a==='style')e.style.cssText=v;else if(a.slice(0,2)==='on'&&typeof v==='function')e.addEventListener(a.slice(2),v);
+    else e.setAttribute(a,v===true?(a.indexOf('aria-')===0?'true':''):String(v))}
+  for(let i=2;i<arguments.length;i++){const c=arguments[i];(Array.isArray(c)?c:[c]).forEach(x=>{if(x==null||x===false)return;e.append(x.nodeType?x:document.createTextNode(x))})}
+  return e}
+function toast(m,ms){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},ms||2800)}
+function saveState(){lsSet('cadenta.v2',S)}
+function changed(){clearTimeout(changed._t);changed._t=setTimeout(saveState,400);if(typeof refreshDerived==='function')refreshDerived();if(LV.running)liveApply()}
+function ctl(sp,reg){reg=reg||BINDS;const id='c'+(++UID);
+  const get=sp.get||(()=>getp(S,sp.k)),fmt=sp.fmt||(v=>(+v).toFixed(2)),LB=sp.raw?sp.label:T(sp.label);
+  const put=v=>{if(sp.set)sp.set(v);else setp(S,sp.k,v);if(sp.after)sp.after(v);changed()};
+  const at={'data-lv':sp.lv||null,'data-r':sp.r||null,'data-only':sp.only||null};let el,val,row;
+  if(sp.type==='chk'){el=h('input',{type:'checkbox',id});el.onchange=()=>put(el.checked);row=h('label',Object.assign({class:'chk',for:id},at),el,LB);reg.push({sync:()=>{el.checked=!!get()}})}
+  else{row=h('div',Object.assign({class:'row'},at));row.append(h('label',{for:id},LB));
+    switch(sp.type){
+     case'range':el=h('input',{type:'range',id,min:sp.min,max:sp.max,step:sp.step||.01});val=h('span',{class:'val'});el.oninput=()=>{const v=+el.value;val.textContent=fmt(v);put(v)};row.append(el,val);reg.push({sync:()=>{const v=+get();el.value=v;val.textContent=fmt(v)}});break;
+     case'num':el=h('input',{type:'number',id,min:sp.min,max:sp.max,step:sp.step||1});el.onchange=()=>{let v=+el.value;if(!isFinite(v))v=+get();v=clamp(v,sp.min==null?-1e9:sp.min,sp.max==null?1e9:sp.max);el.value=v;put(v)};row.append(el);reg.push({sync:()=>{el.value=get()}});break;
+     case'sel':{el=h('select',{id});const opts=typeof sp.opts==='function'?sp.opts():sp.opts;opts.forEach(o=>el.append(h('option',{value:String(o[0])},o[2]?o[1]:T(o[1]))));el.onchange=()=>put(sp.num?+el.value:el.value);row.append(el);reg.push({sync:()=>{el.value=String(get())}});break}
+     case'txt':el=h('input',{type:'text',id});el.onchange=()=>put(el.value);row.append(el);reg.push({sync:()=>{el.value=get()}});break;
+     case'time':el=h('input',{type:'time',id,step:1});el.onchange=()=>put(el.value);row.append(el);reg.push({sync:()=>{el.value=get()}});break;
+     case'area':el=h('textarea',{id,rows:sp.rows||2});el.onchange=()=>put(el.value);row.append(el);reg.push({sync:()=>{el.value=get()}});break}}
+  if(sp.hint)row.append(h('div',{class:'hint'},T(sp.hint)));
+  if(sp.title)row.title=sp.title;
+  return row}
+function btn(label,fn,o){o=o||{};return h('button',{class:o.cls||'',title:o.title?T(o.title):null,'data-lv':o.lv||null,'data-only':o.only||null,id:o.id||null,onclick:fn},o.raw?label:T(label))}
+function sub(t,lv){return h('div',{class:'sub','data-lv':lv||null},T(t))}
+function note(t,lv){return h('div',{class:'note','data-lv':lv||null},T(t))}
+const CARDS=[];
+function card(id,title,lv,kids,open){CARDS.push([id,title,lv]);return h('details',{class:'card',id:'k-'+id,'data-lv':lv||null,open:open?true:null},h('summary',null,T(title)),kids)}
+function syncUI(){BINDS.forEach(b=>b.sync());LBINDS.forEach(b=>b.sync());refreshDerived()}
+/* ---- niveluri și limbă ---- */
+function renderLevelTabs(){const box=$('lvl');box.innerHTML='';[[1,'Simplu'],[2,'Mediu'],[3,'Complex']].forEach(p=>box.append(h('button',{role:'tab','aria-selected':S.lv===p[0]?'true':'false',onclick:()=>setLevel(p[0])},T(p[1]))))}
+function setLevel(n){S.lv=n;document.body.dataset.lv=String(n);renderLevelTabs();saveState();if(typeof drawNow==='function')drawNow()}
+function setLang(code){if(!LANGS.some(l=>l[0]===code))code='ro';LANG=code;S.ui.lang=code;document.documentElement.lang=code;buildAll();saveState()}
+function fillLang(){const s=$('lang');s.innerHTML='';LANGS.forEach(l=>s.append(h('option',{value:l[0]},l[1])));s.value=LANG;s.onchange=()=>setLang(s.value)}
+/* ---- transport ---- */
+function armShow(){let ms=Date.now()+350;
+  if(S.sync.on&&S.sync.at){const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(S.sync.at);if(m){const d=new Date();d.setHours(+m[1],+m[2],+(m[3]||0),0);let t=d.getTime();if(t<Date.now()-6*3600e3)t+=864e5;ms=t}}
+  liveStart({startAtMs:ms})}
+function onPlay(){if(LV.running)liveStop(.6);else if(S.sync.on)armShow();else liveStart()}
+function onLiveState(){const b=$('bPlay');if(!b)return;b.textContent=LV.running?T('■ Oprește'):T('▶ Pornește');b.classList.toggle('stop',LV.running);b.classList.toggle('pri',!LV.running);
+  const p=$('bPause');if(p)p.textContent=LV.paused?T('▶ Reia'):T('⏸ Pauză');if(p)p.disabled=!LV.running;const f=$('bFade');if(f)f.disabled=!LV.running;updateStatus()}
+function onSceneUI(j){if(!S)return;renderLayers();syncUI();document.querySelectorAll('.scene').forEach((e,i)=>e.classList.toggle('act',i===j))}
+function buildBar(){const b=$('bar');b.innerHTML='';
+  b.append(h('button',{class:'pri play',id:'bPlay',onclick:onPlay},T('▶ Pornește')),
+    h('button',{id:'bPause','data-lv':2,disabled:true,onclick:livePause},T('⏸ Pauză')),
+    h('button',{id:'bFade',disabled:true,title:T('Încheie lin, în 8 secunde'),onclick:()=>liveFade(8)},T('Încheie lin')),
+    h('button',{'data-lv':2,title:T('Altă melodie (altă sămânță)'),onclick:()=>{S.seed=1+Math.floor(Math.random()*99999);syncUI();changed()}},'🎲'),
+    h('button',{id:'bFs',title:T('Ecran complet'),onclick:toggleFs},'⛶'),
+    h('button',{'data-lv':2,id:'bBlack',title:T('Ecran negru (nu luminează sala)'),onclick:()=>{S.view.dim=S.view.dim>0?0:1;syncUI();changed()}},'◐'));
+  onLiveState()}
+function toggleFs(){const s=$('stage');if(document.fullscreenElement)document.exitFullscreen();else(s.requestFullscreen||s.webkitRequestFullscreen||function(){}).call(s)}
+function chordLabel(c){return c?T('acord')+' '+(c.root+1):''}
+function updateStatus(){const el=$('status');if(!el||!S)return;let t;
+  if(!LV.running)t=T('Alege o atmosferă și apasă Pornește (sau Spațiu). Pentru binaural folosește căști.');
+  else{const now=LV.ctx.currentTime,st=now-LV.T0;
+    if(st<0)t=Tf('Pornește în {0}…',fmtT(-st));
+    else{const sc=(S.scenes.auto&&LV.sceneIdx>=0&&S.scenes.list[LV.sceneIdx])?S.scenes.list[LV.sceneIdx].name+' · ':'';
+      t=sc+Tf('timp {0}',fmtT(st))+(S.macro.dur>0?' / '+fmtT(S.macro.dur*60):'')+' · '+fmtHz(S.root)+(LV.curNote?' · '+fmtHz(LV.curNote.f)+' ('+noteName(LV.curNote.f)+')':'');
+      if(LV.paused)t+=' · '+T('în pauză')}}
+  if(el.textContent!==t)el.textContent=t}
+/* ---- construirea tuturor panourilor ---- */
+function buildAll(){BINDS.length=0;LBINDS=[];CARDS.length=0;const P=$('panels');P.innerHTML='';
+  buildPanels(P);buildBar();renderLevelTabs();fillLang();
+  const jump=$('jump');jump.innerHTML='';CARDS.forEach(c=>{if(c[2]===3||c[2]==null||c[2]===2)jump.append(h('a',{href:'#k-'+c[0],onclick:e=>{const d=$('k-'+c[0]);if(d)d.open=true}},T(c[1])))});
+  $('tag').textContent=T('poliritm 1:1 · 1:6 · 1:12 · frecvențe benefice · teatru imersiv');
+  $('legal').textContent='';
+  $('legal').append(T('Frecvențele Solfeggio, 432 Hz, 136,1 Hz (OM) și pulsațiile Schumann/theta/alpha/gamma țin de tradiția de bunăstare și relaxare; efectele terapeutice nu sunt dovedite științific, iar aplicația nu înlocuiește îngrijirea medicală. Anunță publicul că este o experiență sonoră continuă și evită volumele mari.'),h('br'),
+    '© 2026 Alexandru-Ionuț Chiuță (Alexio) · ',h('a',{href:'https://www.apache.org/licenses/LICENSE-2.0',target:'_blank',rel:'noopener'},'Apache-2.0'),' · ',T('offline, fără urmărire, fără biblioteci externe'));
+  document.body.dataset.lv=String(S.lv);if(typeof retext==='function')retext();syncUI()}
+/* ============ PANOURI (1/2): atmosfere, reglaje rapide, ritm, frecvențe, straturi ============ */
+const benOpts=()=>BEN.map(b=>[b[0],fmtHz(b[0])+' — '+T(b[1]),true]);
+const beatOpts=()=>BEATS.map(b=>[b[0],fmtHz(b[0])+' — '+T(b[1]),true]);
+const roleLabel=r=>(ROLES.find(x=>x[0]===r)||ROLES[0])[1];
+function markAtm(){document.querySelectorAll('.atm button[data-id]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===S.ui.atm)))}
+function pickAtm(id){loadAtm(S,id);S.ui.atm=id;S.scenes.auto=false;renderLayers();syncUI();markAtm();changed();const a=ATM_BY[id];toast(T(a.n)+' — '+T(a.d))}
+function cardAtm(){const g=h('div',{class:'atm',role:'group','aria-label':T('Atmosfere')});
+  ATM.forEach(a=>g.append(h('button',{'data-id':a.id,'aria-pressed':'false',onclick:()=>pickAtm(a.id)},h('span',{class:'ic','aria-hidden':'true'},a.ic),h('b',null,T(a.n)),h('small',null,T(a.d)))));
+  return card('atm','Atmosferă',null,[g],true)}
+function cardQuick(){
+  const dur=h('div',{class:'chips',role:'group'}),ph=h('div',{class:'chips',role:'group'});
+  [[0,'∞'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min'],[90,'90 min']].forEach(p=>dur.append(h('button',{'data-m':p[0],onclick:()=>{S.macro.dur=p[0];syncUI();changed()}},p[1])));
+  [[false,'Boxe / sală'],[true,'Căști']].forEach(p=>ph.append(h('button',{'data-p':String(p[0]),onclick:()=>{S.macro.phones=p[0];if(p[0]&&(S.bed.mode==='iso'||S.bed.mode==='mon'))S.bed.mode='bin';if(!p[0]&&S.bed.mode==='bin')S.bed.mode='iso';syncUI();changed()}},T(p[1]))));
+  BINDS.push({sync:()=>{dur.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.macro.dur)));ph.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.p==='true')===!!S.macro.phones)))}});
+  return card('quick','Reglaje rapide',null,[
+    ctl({k:'macro.I',type:'range',min:0,max:1,step:.01,label:'Intensitate',fmt:v=>v<.34?T('Calm'):v>.66?T('Intens'):T('Mediu'),hint:'Accelerează ciclul și crește densitatea notelor.'}),
+    h('div',{class:'row'},h('label',null,T('Durată')),dur),
+    h('div',{class:'row'},h('label',null,T('Ascultare')),ph),
+    ctl({k:'fx.master',type:'range',min:0,max:1,step:.01,label:'Volum',fmt:v=>Math.round(v*100)+'%'}),
+    ctl({k:'field.on',type:'chk',label:'Frecvențe benefice continue (Solfeggio, 432 Hz, 136,1 Hz)'}),
+    ctl({type:'chk',label:'Pat de pulsații (unde cerebrale)',get:()=>S.bed.mode!=='none',set:v=>{S.bed.mode=v?(S.macro.phones?'bin':'iso'):'none'}}),
+    ctl({k:'scenes.auto',type:'chk',label:'Spectacol întreg: parcurge automat scenele'}),
+    ctl({k:'scenes.loop',type:'chk',label:'Repetă la nesfârșit',lv:2}),
+    h('div',{class:'btns','data-only':1},btn('Încheie lin (8 s)',()=>liveFade(8)),btn('⬇ Descarcă audio WAV',doExportWav)),h('div',{class:'note expst','data-only':1,'aria-live':'polite'})],true)}
+function cardRhythm(){const pr=h('div',{class:'chips'});
+  [[1,6,12],[1,2,4],[1,3,9],[1,4,12],[1,5,15],[1,7,21],[2,3,5],[3,4,5]].forEach(r=>pr.append(h('button',{class:'sm',onclick:()=>{r.forEach((n,i)=>{if(S.layers[i])S.layers[i].n=n});renderLayers();syncUI();changed()}},r.join(':'))));
+  return card('rhythm','Ritm și timp',2,[
+    ctl({k:'cycle',type:'range',min:2,max:120,step:.5,label:'Ciclu (s)',fmt:v=>v+' s',hint:'Un ciclu = o bătaie 1:1. Fiecare strat împarte ciclul în n bătăi egale (ex. 1:6:12).'}),
+    h('div',{class:'row'},h('label',null,T('Rapoarte rapide')),pr),
+    h('div',{class:'note',id:'periods'}),
+    ctl({k:'cycleTo',type:'num',min:0,max:120,step:.5,label:'Ciclu final (s)',lv:3,hint:'0 = fără. Morf de tempo (accelerando/ritardando) pe durata scenei sau a spectacolului.'}),
+    ctl({k:'space.mode',type:'sel',opts:SPACES,label:'Spațializare'}),
+    ctl({k:'space.width',type:'range',min:0,max:1,label:'Lățime stereo',lv:3,fmt:v=>Math.round(v*100)+'%'})],true)}
+const avgL=f=>{const a=S.layers.filter(l=>l.role==='melody'||l.role==='arp');return a.length?a.reduce((s,l)=>s+l[f],0)/a.length:0};
+const setL=(f,v)=>S.layers.forEach(l=>{if(l.role==='melody'||l.role==='arp')l[f]=v});
+function cardFreq(){return card('freq','Frecvențe și melodie',2,[
+    ctl({type:'sel',label:'Rădăcină',opts:()=>benOpts().concat([['custom',T('Personalizat (vezi „Hz propriu”)'),true]]),get:()=>BEN.some(b=>b[0]===S.root)?String(S.root):'custom',set:v=>{if(v!=='custom')S.root=+v},after:syncUI}),
+    ctl({k:'root',type:'num',min:40,max:2000,step:.1,label:'Hz propriu',lv:3,hint:'Tonica melodiei, în Hz.'}),
+    sub('Scală'),
+    ctl({k:'scale.type',type:'sel',label:'Tip scală',lv:3,opts:[['lib','Din bibliotecă'],['ratios','Raporturi / cenți (Scala)'],['edo','EDO (diviziuni egale)']],after:syncUI}),
+    ctl({type:'sel',label:'Scală',opts:SCALE_LIB.map(s=>[s[0],s[1]]),get:()=>S.scale.id,set:v=>{S.scale.id=v;S.scale.type='lib'},after:syncUI}),
+    ctl({k:'scale.text',type:'area',label:'Raporturi',lv:3,hint:'Ex.: 9/8 5/4 3/2 — sau cenți cu punct zecimal: 204.0 386.3 702.0'}),
+    ctl({k:'scale.edo',type:'num',min:5,max:72,label:'N-EDO',lv:3}),
+    ctl({k:'scale.steps',type:'txt',label:'Trepte EDO',lv:3,hint:'Ex. pentru 19-EDO: 0 3 6 11 14'}),
+    h('div',{class:'note',id:'scalehz'}),
+    sub('Melodie'),
+    ctl({k:'seed',type:'num',min:1,max:99999,label:'Sămânță',hint:'Aceeași sămânță = aceeași melodie, la fiecare spectacol.'}),
+    ctl({type:'range',label:'Densitate',min:.1,max:1,step:.05,get:()=>avgL('dens'),set:v=>setL('dens',v),fmt:v=>Math.round(v*100)+'%',hint:'Se aplică tuturor straturilor melodice și arpegiilor.'}),
+    ctl({type:'range',label:'Variație',min:0,max:1,step:.05,get:()=>avgL('vari'),set:v=>setL('vari',v),fmt:v=>Math.round(v*100)+'%'}),
+    sub('Armonie'),
+    ctl({k:'prog.on',type:'chk',label:'Progresie armonică'}),
+    ctl({k:'prog.id',type:'sel',label:'Progresie',opts:PROGS.map(p=>[p[0],p[1]]).concat([['custom','Personalizat…']])}),
+    ctl({k:'prog.text',type:'txt',label:'Grade (progresie)',lv:3,hint:'Gradele scalei, 0 = rădăcina. Ex.: 0 4 5 3'}),
+    ctl({k:'prog.per',type:'num',min:1,max:32,label:'Cicluri / acord',lv:3}),
+    ctl({k:'prog.mode',type:'sel',label:'Tip acord',lv:3,opts:CHORDS.map(c=>[c[0],c[1]])})],true)}
+/* ---- editorul de straturi ---- */
+function cardLayers(){const box=h('div',{id:'layersBox'}),sel=h('select',{id:'addTpl','aria-label':T('Șablon strat')});LAYER_TPL.forEach((t,i)=>sel.append(h('option',{value:i},T(t[0]))));
+  return card('layers','Straturi (ritm 1:n)',2,[box,h('div',{class:'btns'},sel,btn('+ Adaugă strat',()=>{if(S.layers.length>=MAXL){toast(T('Maxim 8 straturi.'));return}S.layers.push(mkLayer(LAYER_TPL[+sel.value][1]()));renderLayers();syncUI();changed()}))],true)}
+function renderLayers(){const box=$('layersBox');if(!box)return;box.innerHTML='';LBINDS=[];S.layers.forEach((l,i)=>box.append(layerEditor(i)));if(typeof renderSyncMask==='function')renderSyncMask()}
+function layerEditor(i){
+  const l=S.layers[i],k='layers.'+i+'.',R=LBINDS,redo=()=>{renderLayers();syncUI();changed()};
+  const c=sp=>ctl(Object.assign({},sp,{k:k+sp.f}),R);
+  const el=h('div',{class:'layer rl-'+l.role+(l.on?'':' off'),style:'--k:'+LCOL[i%LCOL.length]});
+  const mBtn=h('button',{class:'sm',title:T('Mut'),onclick:()=>{l.mute=!l.mute;syncUI();changed()}},'M'),sBtn=h('button',{class:'sm',title:T('Solo'),onclick:()=>{l.solo=!l.solo;syncUI();changed()}},'S');
+  R.push({sync:()=>{mBtn.setAttribute('aria-pressed',String(l.mute));sBtn.setAttribute('aria-pressed',String(l.solo));mBtn.style.background=l.mute?'#3a1d22':'';sBtn.style.background=l.solo?'#2a3a1d':''}});
+  const mv=d=>{const j=i+d;if(j<0||j>=S.layers.length)return;const a=S.layers;[a[i],a[j]]=[a[j],a[i]];redo()};
+  el.append(h('div',{class:'lh'},h('span',{class:'lg'},h('i',{class:'dot'}),h('b',null,'1:'+l.n+' · '+(l.name||T(roleLabel(l.role))))),mBtn,sBtn,
+    h('button',{class:'sm','data-lv':3,title:T('Mută sus'),onclick:()=>mv(-1)},'↑'),h('button',{class:'sm','data-lv':3,title:T('Mută jos'),onclick:()=>mv(1)},'↓'),
+    h('button',{class:'sm','data-lv':3,title:T('Duplică'),onclick:()=>{if(S.layers.length>=MAXL)return;S.layers.splice(i+1,0,mkLayer(cl(l)));redo()}},'⧉'),
+    h('button',{class:'sm',title:T('Șterge'),onclick:()=>{if(S.layers.length<=1){toast(T('Trebuie să rămână cel puțin un strat.'));return}S.layers.splice(i,1);redo()}},'✕')));
+  el.append(c({f:'on',type:'chk',label:'Activ',after:()=>{el.classList.toggle('off',!l.on)}}),
+    c({f:'name',type:'txt',label:'Nume',lv:3,after:redo}),
+    c({f:'role',type:'sel',label:'Rol',lv:3,opts:ROLES,after:redo}),
+    c({f:'voice',type:'sel',label:'Voce',opts:VOICES}),
+    c({f:'n',type:'num',min:1,max:32,label:'Bătăi / ciclu (n)',after:redo}),
+    c({f:'oct',type:'sel',num:true,label:'Octavă',opts:[-3,-2,-1,0,1,2,3].map(o=>[o,(o>0?'+':'')+o,true])}),
+    c({f:'vol',type:'range',min:0,max:1.2,step:.01,label:'Volum',fmt:v=>Math.round(v*100)+'%'}),
+    c({f:'dens',type:'range',min:0,max:1,step:.05,label:'Densitate',r:'melody arp pulse',fmt:v=>Math.round(v*100)+'%'}),
+    c({f:'rev',type:'range',min:0,max:1,step:.05,label:'Reverb (send)',fmt:v=>Math.round(v*100)+'%'}),
+    sub('Generare','3'),
+    c({f:'vari',type:'range',min:0,max:1,step:.05,label:'Variație',lv:3,r:'melody',fmt:v=>Math.round(v*100)+'%'}),
+    c({f:'contour',type:'sel',label:'Contur melodic',lv:3,r:'melody',opts:CONTOURS}),
+    c({f:'lo',type:'num',min:-12,max:24,label:'Grad minim',lv:3,r:'melody'}),
+    c({f:'hi',type:'num',min:-1,max:36,label:'Grad maxim',lv:3,r:'melody',hint:'−1 = automat (o octavă și jumătate).'}),
+    c({f:'phrase',type:'num',min:1,max:64,label:'Fraza (cicluri)',lv:3,r:'melody',hint:'Motivul de bază se schimbă la fiecare frază; variația apare în interior.'}),
+    c({f:'arp',type:'sel',label:'Tipar arpegiu',lv:3,r:'arp',opts:ARPS}),
+    c({f:'src',type:'sel',label:'Sursă arpegiu',lv:3,r:'arp',opts:[['melody','Urmează melodia'],['chord','Acordul curent']]}),
+    c({f:'bass',type:'sel',label:'Tipar temelie',lv:3,r:'bass',opts:BASSES}),
+    c({f:'euc',type:'chk',label:'Ritm euclidian',lv:3}),
+    c({f:'pulses',type:'num',min:1,max:32,label:'Pulsații (k din n)',lv:3}),
+    c({f:'rot',type:'num',min:-32,max:32,label:'Rotație',lv:3}),
+    c({f:'group',type:'num',min:0,max:32,label:'Grupare accent',lv:3,hint:'0 = accent doar pe prima bătaie; 3 = accent din 3 în 3.'}),
+    c({f:'gate',type:'range',min:.1,max:3,step:.05,label:'Durată notă (×)',lv:3,fmt:v=>'×'+v.toFixed(2)}),
+    c({f:'vrand',type:'range',min:0,max:1,step:.05,label:'Variație velocity',lv:3}),
+    c({f:'swing',type:'range',min:0,max:1,step:.05,label:'Swing',lv:3}),
+    c({f:'hum',type:'num',min:0,max:80,label:'Umanizare (ms)',lv:3}),
+    sub('Spațiu și efecte','3'),
+    c({f:'pan',type:'sel',label:'Poziție',lv:3,opts:[['auto','Automată (spațializare globală)'],['fixed','Fixă']]}),
+    c({f:'panv',type:'range',min:-1,max:1,step:.05,label:'Stânga ↔ dreapta',lv:3,fmt:v=>v.toFixed(2)}),
+    c({f:'dly',type:'range',min:0,max:1,step:.05,label:'Delay (send)',lv:3,fmt:v=>Math.round(v*100)+'%'}),
+    sub('Formă de undă','3'),
+    c({f:'atk',type:'num',min:0,max:10,step:.01,label:'Atac (s)',lv:3,hint:'0 = automat, în funcție de voce.'}),
+    c({f:'rel',type:'num',min:0,max:20,step:.05,label:'Decădere (s)',lv:3,hint:'0 = automat.'}),
+    c({f:'bri',type:'range',min:0,max:1,step:.02,label:'Luminozitate',lv:3}),
+    c({f:'det',type:'num',min:0,max:50,step:.5,label:'Detune (cenți)',lv:3}),
+    c({f:'vib',type:'range',min:0,max:1,step:.05,label:'Vibrato',lv:3}));
+  return el}
+/* ============ PANOURI (2/3): unde cerebrale, câmp de frecvențe, sunet, scene ============ */
+const BED_MODES=[['none','Fără'],['iso','Izocronic — pulsații de volum (merge pe boxe)'],['mon','Monaural — bătăi acustice (boxe sau căști)'],['bin','Binaural — două tonuri (doar căști)']];
+function cardBed(){return card('bed','Unde cerebrale (pat sonor)',2,[
+  ctl({k:'bed.mode',type:'sel',opts:BED_MODES,label:'Mod',hint:'Binaural funcționează doar cu căști. Pe boxe sau în sală folosește izocronic sau monaural.'}),
+  ctl({type:'sel',label:'Pulsație (Hz)',opts:()=>beatOpts().concat([['custom',T('Personalizat (vezi „Pulsație proprie”)'),true]]),get:()=>BEATS.some(b=>b[0]===S.bed.beat)?String(S.bed.beat):'custom',set:v=>{if(v!=='custom')S.bed.beat=+v},after:syncUI}),
+  ctl({k:'bed.beat',type:'num',min:.5,max:60,step:.01,label:'Pulsație proprie (Hz)',lv:3}),
+  ctl({k:'bed.beatTo',type:'num',min:0,max:60,step:.01,label:'Pulsație finală (Hz)',lv:3,hint:'0 = fără rampă. Ex.: 8 → 2 Hz pentru coborâre spre somn, 4 → 10 Hz pentru trezire lină.'}),
+  ctl({k:'bed.rampMin',type:'num',min:.5,max:240,step:.5,label:'Durata rampei (min)',lv:3}),
+  ctl({k:'bed.level',type:'range',min:0,max:.5,step:.01,label:'Nivel',fmt:v=>Math.round(v/.5*100)+'%'}),
+  ctl({type:'sel',label:'Purtătoare (Hz)',lv:3,opts:()=>benOpts().concat([['custom',T('Personalizat (vezi „Purtătoare proprie”)'),true]]),get:()=>BEN.some(b=>b[0]===S.bed.carrier)?String(S.bed.carrier):'custom',set:v=>{if(v!=='custom')S.bed.carrier=+v},after:syncUI}),
+  ctl({k:'bed.carrier',type:'num',min:40,max:1000,step:.1,label:'Purtătoare proprie (Hz)',lv:3}),
+  ctl({k:'bed.shape',type:'sel',label:'Forma pulsației',lv:3,opts:[['sine','Sinus (blând)'],['tri','Triunghi'],['sq','Pătrat moale']]}),
+  ctl({k:'bed.depth',type:'range',min:0,max:1,step:.05,label:'Adâncimea pulsației',lv:3,fmt:v=>Math.round(v*100)+'%'})],false)}
+function setTones(list){S.field.tones=BEN.map(b=>list.indexOf(b[0])>=0?.5:0);S.field.on=true;syncUI();changed()}
+function cardField(){const g=h('div',{class:'tones'});
+  BEN.forEach((b,i)=>g.append(ctl({type:'range',raw:true,label:fmtHz(b[0]),min:0,max:1,step:.05,get:()=>S.field.tones[i],set:v=>{S.field.tones[i]=v},fmt:v=>Math.round(v*100)+'%',title:T(b[1])})));
+  return card('field','Câmp de frecvențe benefice',2,[
+    ctl({k:'field.on',type:'chk',label:'Câmp activ (tonuri sinusoidale continue)'}),
+    ctl({k:'field.level',type:'range',min:0,max:.4,step:.01,label:'Nivel',fmt:v=>Math.round(v/.4*100)+'%'}),
+    sub('Tonuri'),g,
+    h('div',{class:'btns'},btn('Solfeggio 396–852',()=>setTones([396,417,528,639,741,852])),btn('432 + 136,1',()=>setTones([136.1,432])),btn('Toate',()=>setTones(BEN.map(b=>b[0]))),btn('Niciunul',()=>{S.field.tones=BEN.map(()=>0);syncUI();changed()})),
+    ctl({k:'field.breath',type:'chk',label:'Respirație legată de ciclu',lv:3}),
+    ctl({k:'field.bdepth',type:'range',min:0,max:1,step:.05,label:'Adâncimea respirației',lv:3,fmt:v=>Math.round(v*100)+'%'}),
+    ctl({k:'field.bmul',type:'num',min:1,max:24,label:'Respirații / ciclu',lv:3}),
+    ctl({k:'field.spread',type:'range',min:0,max:12,step:.1,label:'Lărgime stereo (cenți)',lv:3,fmt:v=>v.toFixed(1),hint:'Detunează fin canalele stânga/dreapta ale fiecărui ton, pentru un câmp „viu”.'})],false)}
+function cardSound(){return card('sound','Sunet și efecte',2,[
+  sub('Reverb'),
+  ctl({k:'fx.rev.mix',type:'range',min:0,max:1,step:.01,label:'Cantitate',fmt:v=>Math.round(v*100)+'%'}),
+  ctl({k:'fx.rev.size',type:'range',min:.5,max:12,step:.1,label:'Dimensiune (s)',fmt:v=>v.toFixed(1)+' s'}),
+  ctl({k:'fx.rev.damp',type:'range',min:0,max:1,step:.05,label:'Amortizare înalte',lv:3}),
+  ctl({k:'fx.rev.pre',type:'range',min:0,max:.15,step:.005,label:'Pre-delay (s)',lv:3,fmt:v=>Math.round(v*1000)+' ms'}),
+  sub('Delay sincronizat cu ciclul'),
+  ctl({k:'fx.dly.on',type:'chk',label:'Delay activ'}),
+  ctl({k:'fx.dly.mix',type:'range',min:0,max:1,step:.01,label:'Cantitate',lv:3,fmt:v=>Math.round(v*100)+'%'}),
+  ctl({k:'fx.dly.div',type:'num',min:1,max:48,label:'Împarte ciclul în',lv:3}),
+  ctl({k:'fx.dly.mult',type:'num',min:1,max:48,label:'Număr de diviziuni',lv:3,hint:'Timp de întârziere = ciclu ÷ „împarte” × „număr”.'}),
+  ctl({k:'fx.dly.fb',type:'range',min:0,max:.92,step:.01,label:'Feedback',lv:3,fmt:v=>Math.round(v*100)+'%'}),
+  ctl({k:'fx.dly.tone',type:'num',min:200,max:12000,step:50,label:'Filtru ton (Hz)',lv:3}),
+  sub('Egalizare și dinamică','2'),
+  ctl({k:'fx.eq.lo',type:'range',min:-18,max:18,step:.5,label:'Joase (dB)',fmt:v=>v.toFixed(1),lv:2}),
+  ctl({k:'fx.eq.mid',type:'range',min:-18,max:18,step:.5,label:'Medii (dB)',fmt:v=>v.toFixed(1),lv:2}),
+  ctl({k:'fx.eq.hi',type:'range',min:-18,max:18,step:.5,label:'Înalte (dB)',fmt:v=>v.toFixed(1),lv:2}),
+  ctl({k:'fx.hp',type:'num',min:10,max:300,label:'Filtru trece-sus (Hz)',lv:3}),
+  ctl({k:'fx.cth',type:'range',min:-60,max:0,step:1,label:'Prag compresor (dB)',lv:3,fmt:v=>v+' dB',hint:'Limitatorul protejează urechile și boxele.'}),
+  ctl({k:'fx.cr',type:'range',min:1,max:20,step:.5,label:'Raport compresor',lv:3,fmt:v=>v+':1'}),
+  ctl({k:'fx.mono',type:'chk',label:'Mono (pentru un singur difuzor în sală)'})],false)}
+/* ---- scene ---- */
+let SCB=[];
+const sceneTotal=()=>S.scenes.list.filter(s=>s.on).reduce((a,s)=>a+s.min,0);
+function atmOpts(){return ATM.map(a=>[a.id,a.n]).concat([['',T('Personalizată (capturată)'),true]])}
+function renderScenes(){const box=$('scenesBox');if(!box)return;box.innerHTML='';SCB.length=0;S.scenes.list.forEach((sc,i)=>box.append(sceneRow(i)));
+  const t=$('scTotal');if(t)t.textContent=Tf('Durata totală: {0} · {1} scene active',fmtT(sceneTotal()*60),S.scenes.list.filter(s=>s.on).length)}
+function sceneRow(i){const sc=S.scenes.list[i],k='scenes.list.'+i+'.',redo=()=>{renderScenes();syncUI();changed()};
+  const c=sp=>ctl(Object.assign({},sp,{k:k+sp.f}),SCB);
+  const mv=d=>{const j=i+d,a=S.scenes.list;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];redo()};
+  const refSel=c({f:'ref',type:'sel',label:'Atmosferă',opts:atmOpts(),get:()=>sc.ref||'',set:v=>{if(v){sc.ref=v;sc.p={};if(sc.autoName)sc.name=ATM_BY[v].n}else{sc.p=cl(scenePatch(sc));sc.ref=null}},after:redo});
+  return h('div',{class:'scene'+(LV.running&&LV.sceneIdx===i?' act':'')},
+    h('div',{class:'lh'},h('b',null,(i+1)+'.'),c({f:'on',type:'chk',label:'Activă'}),
+      h('button',{class:'sm',title:T('Mută sus'),onclick:()=>mv(-1)},'↑'),h('button',{class:'sm',title:T('Mută jos'),onclick:()=>mv(1)},'↓'),
+      h('button',{class:'sm','data-lv':3,title:T('Duplică'),onclick:()=>{S.scenes.list.splice(i+1,0,cl(sc));redo()}},'⧉'),
+      h('button',{class:'sm',title:T('Șterge'),onclick:()=>{if(S.scenes.list.length<=1){toast(T('Trebuie să rămână cel puțin o scenă.'));return}S.scenes.list.splice(i,1);redo()}},'✕')),
+    c({f:'name',type:'txt',label:'Nume'}),
+    c({f:'min',type:'num',min:.5,max:240,step:.5,label:'Durată (min)',after:()=>{const t=$('scTotal');if(t)t.textContent=Tf('Durata totală: {0} · {1} scene active',fmtT(sceneTotal()*60),S.scenes.list.filter(s=>s.on).length)}}),
+    refSel,
+    h('div',{class:'btns','data-lv':3},
+      btn('⤓ Încarcă în editor',()=>{applyPatch(S,scenePatch(sc));if(sc.ref)S.ui.atm=sc.ref;renderLayers();syncUI();markAtm();changed();toast(Tf('Scena „{0}” încărcată în editor.',sc.name))},{title:'Aplică parametrii scenei pe setările curente.'}),
+      btn('⤒ Capturează starea curentă',()=>{sc.p=capturePatch(S);sc.ref=null;redo();toast(Tf('Starea curentă a fost salvată în scena „{0}”.',sc.name))},{title:'Memorează tot ce vezi acum (straturi, frecvențe, efecte, pulsații) ca scenă.'})))}
+function cardScenes(){BINDS.push({sync:()=>SCB.forEach(b=>b.sync())});
+  const sel=h('select',{id:'addScn','aria-label':T('Atmosferă pentru scenă nouă')});ATM.forEach(a=>sel.append(h('option',{value:a.id},T(a.n))));
+  return card('scenes','Scene (spectacol)',2,[
+    note('Scenele se redau una după alta când „Spectacol întreg” este bifat. Fiecare scenă aduce propriul ritm, propriile frecvențe și propriul pat sonor.'),
+    ctl({k:'scenes.auto',type:'chk',label:'Spectacol întreg: parcurge scenele automat'}),
+    ctl({k:'scenes.loop',type:'chk',label:'Repetă lista la nesfârșit'}),
+    h('div',{id:'scenesBox'}),h('div',{class:'note',id:'scTotal'}),
+    h('div',{class:'btns'},sel,btn('+ Adaugă scenă',()=>{const a=ATM_BY[sel.value];S.scenes.list.push({name:a.n,min:a.min,on:true,ref:a.id,p:{},autoName:true});renderScenes();changed()}),
+      btn('+ Scenă din starea curentă',()=>{S.scenes.list.push({name:T('Scenă personalizată'),min:5,on:true,ref:null,p:capturePatch(S)});renderScenes();changed()},{lv:3}),
+      btn('Revino la spectacolul implicit',()=>{S.scenes.list=defaultScenes();renderScenes();syncUI();changed()},{lv:3}))],false)}
+/* ============ PANOURI (3/3): sincronizare, export, presetări, diagnoză, asamblare ============ */
+const nowPlus=sec=>{const d=new Date(Date.now()+sec*1000);return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())};
+function renderSyncMask(){const b=$('maskBox');if(!b)return;b.innerHTML='';
+  S.layers.forEach((l,i)=>{const id='mk'+i,c=h('input',{type:'checkbox',id,checked:S.sync.mask[i]!==false?true:null});c.onchange=()=>{S.sync.mask[i]=c.checked;changed()};
+    b.append(h('label',{class:'chk',for:id,style:'--k:'+LCOL[i%LCOL.length]},c,h('i',{class:'dot'}),'1:'+l.n+' '+(l.name||T(roleLabel(l.role)))))})}
+function cardSync(){const at=ctl({k:'sync.at',type:'time',label:'Ora de start (oră:minut:secundă)'});
+  return card('sync','Sincronizare între telefoane (teatru imersiv)',3,[
+    note('Fiecare telefon generează aceeași muzică din aceeași sămânță și pornește la aceeași oră de pe ceasul propriu. Ceasul trebuie setat automat (rețea/GPS). Rețeaua nu este folosită în timpul spectacolului.'),
+    ctl({k:'sync.on',type:'chk',label:'Mod sincronizat (pornire la oră fixă)'}),at,
+    h('div',{class:'btns'},btn('Peste 1 min',()=>{S.sync.at=nowPlus(60);syncUI();changed()}),btn('Peste 5 min',()=>{S.sync.at=nowPlus(300);syncUI();changed()}),btn('Peste 15 min',()=>{S.sync.at=nowPlus(900);syncUI();changed()}),
+      btn('Pornește acum, fără oră',()=>{S.sync.at='';syncUI();changed()})),
+    ctl({k:'sync.late',type:'chk',label:'Intră din mers dacă spectacolul a început deja',hint:'Telefonul sare direct la momentul corect din spectacol.'}),
+    ctl({k:'sync.off',type:'num',min:-2000,max:2000,step:5,label:'Decalaj acest telefon (ms)',hint:'Pozitiv = întârzie. Aliniază după ureche cu testul de ceas de mai jos.'}),
+    sub('Straturi redate pe acest dispozitiv'),h('div',{id:'maskBox',class:'chips'}),
+    ctl({k:'sync.pan',type:'sel',label:'Poziție forțată',opts:[['none','Normală (după spațializare)'],['L','Doar stânga'],['R','Doar dreapta'],['C','Centru']]}),
+    h('div',{class:'btns'},btn('Test de ceas (clic la secundă)',clockTest),btn('Copiază codul de partajare',copyCode,{title:'Trimite codul celorlalte telefoane (Importă din cod).'}))],false)}
+function cardExport(){const est=h('div',{class:'note'}),st=h('div',{class:'note expst','aria-live':'polite'}),upd=()=>{const mb=XP.mins*60*XP.sr*2*(XP.bits/8)/1048576;est.textContent=Tf('Dimensiune estimată WAV: {0} MB (stereo).',mb.toFixed(0))};
+  BINDS.push({sync:upd});
+  return card('export','Export (audio, MIDI, fișe)',2,[
+    ctl({type:'num',min:1,max:90,label:'Durata exportului (min)',get:()=>XP.mins,set:v=>{XP.mins=v},after:upd}),
+    h('div',{class:'btns'},btn('Potrivește cu spectacolul',()=>{XP.mins=Math.max(1,Math.min(90,Math.ceil(S.scenes.auto?sceneTotal():(S.macro.dur||5))));syncUI()})),
+    ctl({type:'sel',num:true,label:'Rată de eșantionare',lv:3,opts:[22050,32000,44100,48000].map(x=>[x,x+' Hz',true]),get:()=>XP.sr,set:v=>{XP.sr=v},after:upd}),
+    ctl({type:'sel',num:true,label:'Adâncime',lv:3,opts:[[16,'16 biți',true],[24,'24 biți',true]].map(o=>[o[0],T(o[1].replace(' biți',' bit')),true]),get:()=>XP.bits,set:v=>{XP.bits=v},after:upd}),est,
+    h('div',{class:'btns'},btn('⬇ Audio WAV',doExportWav,{cls:'pri'}),btn('⬇ Piste separate (ZIP)',doExportStems,{lv:3,title:'Un WAV pentru fiecare strat, plus pat și câmp (max. 5 min pe pistă).'}),
+      btn('⬇ MIDI',doExportMidi,{lv:3}),btn('⬇ Fișă de scene (CSV)',doExportCue,{lv:3}),btn('⬇ Configurație (JSON)',doExportJson,{lv:3})),st],false)}
+/* ---- presetări și partajare ---- */
+const PK='cadenta.presets';
+const loadPresets=()=>{const p=lsGet(PK);return isObj(p)?p:{}};
+function adoptState(st,keepDev){const n=normalizeState(st);if(keepDev&&S&&S.sync){n.sync.off=S.sync.off;n.sync.mask=S.sync.mask.slice();n.sync.pan=S.sync.pan}
+  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,n);S.ui.lang=LANG;buildAll();saveState();if(LV.running)liveApply()}
+function renderPresets(){const box=$('presetsBox');if(!box)return;box.innerHTML='';const p=loadPresets(),names=Object.keys(p).sort();
+  if(!names.length)box.append(note('Nicio presetare salvată încă.'));
+  names.forEach(n=>box.append(h('div',{class:'row'},h('b',{style:'flex:1;overflow-wrap:anywhere'},n),btn('Încarcă',()=>{adoptState(p[n],false);toast(Tf('Presetarea „{0}” a fost încărcată.',n))}),
+    btn('✕',()=>{const q=loadPresets();delete q[n];lsSet(PK,q);renderPresets()},{title:'Șterge'}))))}
+function codeUrl(){return location.href.split('#')[0]+'#c='+shareCode()}
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg)}catch(e){const a=$('codeBox');if(a){a.value=t;a.hidden=false;a.select();toast(T('Copiază manual textul selectat.'))}}}
+const copyCode=()=>copyText(shareCode(),T('Cod copiat. Lipește-l pe celelalte dispozitive la „Importă din cod”.'));
+function cardShare(){let keep=true,rst=null;
+  const imp=h('textarea',{id:'impBox',rows:2,placeholder:T('Lipește aici un cod sau un link de partajare'),'aria-label':T('Cod de importat')});
+  const file=h('input',{type:'file',accept:'.json,application/json','aria-label':T('Fișier JSON'),onchange:async()=>{const f=file.files[0];if(!f)return;try{const j=JSON.parse(await f.text());adoptState(j.state||j,keep);toast(T('Configurația a fost încărcată.'))}catch(e){toast(T('Fișier invalid.'))}file.value=''}});
+  const nm=ctl({k:'name',type:'txt',label:'Numele spectacolului'}),svName=h('input',{type:'text',id:'prName',placeholder:T('Nume presetare'),'aria-label':T('Nume presetare')});
+  return card('share','Presetări, partajare, import',2,[
+    nm,sub('Presetări salvate pe acest dispozitiv'),h('div',{id:'presetsBox'}),
+    h('div',{class:'btns'},svName,btn('Salvează presetarea curentă',()=>{const n=(svName.value||S.name||T('Presetare')).trim().slice(0,60);const p=loadPresets();p[n]=cl(S);lsSet(PK,p);renderPresets();toast(Tf('Salvat: {0}',n))})),
+    sub('Partajare','2'),
+    h('div',{class:'btns'},btn('Copiază codul',copyCode),btn('Copiază linkul',()=>copyText(codeUrl(),T('Link copiat.')),{lv:3})),
+    h('textarea',{id:'codeBox',rows:2,readonly:true,hidden:true,'aria-label':T('Cod')}),
+    imp,h('label',{class:'chk','data-lv':3},h('input',{type:'checkbox',checked:true,onchange:e=>{keep=e.target.checked}}),T('La import păstrez mască, poziție și decalaj ale acestui dispozitiv')),
+    h('div',{class:'btns'},btn('Importă din cod',()=>{const s=loadCode(imp.value);if(!s){toast(T('Cod invalid.'));return}adoptState(s,keep);imp.value='';toast(T('Cod importat.'))}),h('label',{class:'filebtn'},T('Importă din fișier JSON'),file)),
+    h('div',{class:'btns','data-lv':3},btn('Resetează tot la valorile implicite',function(){if(!rst){rst=setTimeout(()=>{rst=null;this.textContent=T('Resetează tot la valorile implicite')},4000);this.textContent=T('Sigur? Apasă încă o dată');return}clearTimeout(rst);rst=null;adoptState(mkDefaults(),false);toast(T('Valori implicite restaurate.'))}))],false)}
+/* ---- diagnoză ---- */
+function diagText(){const c=LV.ctx,L=[],E=effective(S);
+  L.push(T('Audio')+': '+(c?c.state+' · '+c.sampleRate+' Hz · '+T('latență')+' '+(((c.baseLatency||0)+(c.outputLatency||0))*1000).toFixed(0)+' ms':'—'));
+  L.push(T('Spectacol')+': '+(LV.running?fmtT(Math.max(0,c.currentTime-LV.T0)):'—')+' · '+T('note')+': '+LV.notes+' · '+T('voci active')+': '+LV.voices.length+' · '+T('cicluri sărite')+': '+LV.skipped);
+  L.push(T('Ciclu efectiv')+': '+E.len.toFixed(2)+' s · '+T('scală')+': '+E.L+' · '+T('acorduri')+': '+E.steps.join(' ')+(LV.chord?' · '+T('acum')+': '+LV.chord.root:''));
+  L.push(T('Straturi')+': '+S.layers.map(l=>'1:'+l.n+(l.on?'':'×')).join(' ')+' · '+T('sămânță')+' '+S.seed);
+  L.push('— '+T('Jurnal')+' —');LOGS.slice(-16).forEach(x=>L.push(x));return L.join('\n')}
+function cardDiag(){return card('diag','Diagnoză',3,[h('pre',{class:'diag',id:'diag'}),h('div',{class:'btns'},btn('Copiază diagnoza',()=>copyText($('diag').textContent,T('Diagnoză copiată.'))))],false)}
+function refreshDerived(){if(!S)return;let E;try{E=effective(S)}catch(e){return}
+  const p=$('periods');if(p)p.textContent=Tf('Ciclu efectiv: {0} s. ',E.len.toFixed(1))+S.layers.filter(l=>l.on).map(l=>'1:'+l.n+' = '+(E.len/l.n).toFixed(2)+' s ('+Math.round(60*l.n/E.len)+' bpm)').join(' · ');
+  const s=$('scalehz');if(s)s.textContent=T('Treptele scalei')+': '+E.R.map(r=>fmtHz(E.root*r)).join(' · ');
+  document.querySelectorAll('.chips button[data-m],.chips button[data-p]').forEach(b=>{if(b.dataset.m!=null)b.setAttribute('aria-pressed',String(+b.dataset.m===S.macro.dur));else b.setAttribute('aria-pressed',String((b.dataset.p==='true')===!!S.macro.phones))})}
+function buildPanels(P){
+  P.append(cardAtm(),cardQuick(),cardRhythm(),cardFreq(),cardLayers(),cardBed(),cardField(),cardSound(),cardView(),cardScenes(),cardSync(),cardExport(),cardShare(),cardDiag());
+  renderLayers();renderScenes();renderSyncMask();renderPresets();markAtm()}
+/* ============ VIZUALIZARE (canvas): inele, culoare, spectru ============ */
+const cv=$('cv'),g2=cv.getContext('2d');let DPR=1,VW=300,lastDraw=0,rafId=0;const vis={m:0,st:0,dg:0,fd:null,td:null};
+function sizeCanvas(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(200,Math.round(r.width||300)),px=Math.round(w*d);if(cv.width!==px||cv.height!==px){cv.width=px;cv.height=px}DPR=d;VW=px}
+function col(i){return LCOL[i%LCOL.length]}
+function cardView(){return card('view','Vizualizare',2,[
+  ctl({k:'view.mode',type:'sel',label:'Mod',opts:[['rings','Inele (poliritm)'],['lanes','Culoare (benzi)'],['spec','Spectru']],after:()=>drawNow()}),
+  ctl({k:'view.dim',type:'range',min:0,max:1,step:.05,label:'Luminozitate ecran',fmt:v=>v<.02?T('negru'):Math.round(v*100)+'%',hint:'În sală, un ecran luminos distrage publicul: coboară luminozitatea sau alege negru (butonul ◐).',after:applyDim})],false)}
+function applyDim(){document.body.classList.toggle('blk',S.view.dim<.02)}
+function currentNote(now){const a=LV.noteLog;while(a.length>1&&a[1].t<=now)a.shift();LV.curNote=a.length&&a[0].t<=now?a[0]:null;return LV.curNote}
+function drawRings(W,cur,ph,al,run){const cx=W/2,cy=W/2,Rm=W*.455,N=S.layers.length;
+  const bm=S.field.on&&S.field.breath?Math.max(1,Math.round(S.field.bmul)):1,br=.5-.5*Math.cos(TAU*bm*ph);
+  const gr=g2.createRadialGradient(cx,cy,0,cx,cy,Rm*.55);gr.addColorStop(0,'rgba(232,195,106,'+((.05+.13*br)*al).toFixed(3)+')');gr.addColorStop(1,'rgba(232,195,106,0)');
+  g2.globalAlpha=1;g2.fillStyle=gr;g2.beginPath();g2.arc(cx,cy,Rm*.55,0,TAU);g2.fill();
+  for(let i=0;i<N;i++){const l=S.layers[i],on=l.on&&!l.mute&&(!cur||cur.cols[i]!==false),n=cur?(cur.n[i]||l.n):l.n,r=Rm*(1-.62*i/Math.max(1,N-1)),c=col(i),act=cur&&cur.act[i]?cur.act[i]:null;
+    g2.globalAlpha=(on?.3:.1)*al;g2.strokeStyle=c;g2.lineWidth=1.5*DPR;g2.beginPath();g2.arc(cx,cy,r,0,TAU);g2.stroke();
+    for(let k=0;k<n;k++){const a=-Math.PI/2+TAU*k/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),played=run?(act?act[k]!==undefined:on):on;
+      const d=((ph-k/n)%1+1)%1,fl=run&&on&&played?Math.max(0,1-d*n*1.1):0,rad=((played?3.4:1.7)+(k===0?1.2:0))*DPR*(W/620)*1.4+fl*8*DPR*(W/620)*1.4;
+      g2.globalAlpha=(played&&on?.55+.45*fl:.22)*al;g2.fillStyle=c;g2.beginPath();g2.arc(x,y,rad,0,TAU);g2.fill();
+      if(fl>.05){g2.globalAlpha=fl*.25*al;g2.beginPath();g2.arc(x,y,rad*2.4,0,TAU);g2.fill()}}}
+  const a=-Math.PI/2+TAU*ph,ln=g2.createLinearGradient(cx,cy,cx+Rm*Math.cos(a),cy+Rm*Math.sin(a));ln.addColorStop(0,'rgba(232,195,106,0)');ln.addColorStop(1,'rgba(232,195,106,.8)');
+  g2.globalAlpha=al*(run?.8:.35);g2.strokeStyle=ln;g2.lineWidth=2*DPR;g2.beginPath();g2.moveTo(cx,cy);g2.lineTo(cx+Rm*Math.cos(a),cy+Rm*Math.sin(a));g2.stroke();
+  g2.globalAlpha=.35*al;g2.strokeStyle='#e8c36a';g2.lineWidth=4*DPR;g2.beginPath();g2.arc(cx,cy,Rm*1.0+W*.012,a-.45,a);g2.stroke();
+  g2.globalAlpha=.9*al;g2.fillStyle='#e9ecf5';g2.textAlign='center';g2.font=Math.round(W*.034)+'px system-ui,sans-serif';
+  const cn=run?LV.curNote:null;g2.fillText(cn?fmtHz(cn.f):fmtHz(S.root),cx,cy-W*.004);g2.globalAlpha=.55*al;g2.font=Math.round(W*.024)+'px system-ui,sans-serif';
+  g2.fillText(cn?noteName(cn.f):(S.scenes.auto&&run&&LV.sceneIdx>=0&&S.scenes.list[LV.sceneIdx]?S.scenes.list[LV.sceneIdx].name:'1:1'),cx,cy+W*.034)}
+function drawLanes(W,cur,ph,al,run){const m=W*.07,x0=m,x1=W-m,N=S.layers.length,y0=m*1.2,hh=(W-2*y0)/N;
+  g2.textAlign='left';g2.font=Math.round(W*.024)+'px system-ui,sans-serif';
+  for(let i=0;i<N;i++){const l=S.layers[i],on=l.on&&!l.mute&&(!cur||cur.cols[i]!==false),n=cur?(cur.n[i]||l.n):l.n,y=y0+hh*(i+.5),c=col(i),act=cur&&cur.act[i]?cur.act[i]:null;
+    g2.globalAlpha=(on?.28:.1)*al;g2.strokeStyle=c;g2.lineWidth=1.5*DPR;g2.beginPath();g2.moveTo(x0,y);g2.lineTo(x1,y);g2.stroke();
+    g2.globalAlpha=.7*al;g2.fillStyle=c;g2.fillText('1:'+n,x0,y-hh*.36);
+    for(let k=0;k<n;k++){const x=x0+(x1-x0)*k/n,played=run?(act?act[k]!==undefined:on):on,d=((ph-k/n)%1+1)%1,fl=run&&on&&played?Math.max(0,1-d*n*1.1):0,rad=((played?3.6:1.8)+(k===0?1.2:0))*DPR*(W/620)*1.4+fl*7*DPR*(W/620)*1.4;
+      g2.globalAlpha=(played&&on?.55+.45*fl:.22)*al;g2.fillStyle=c;g2.beginPath();g2.arc(x,y,rad,0,TAU);g2.fill()}}
+  const x=x0+(x1-x0)*ph;g2.globalAlpha=al*(run?.85:.4);g2.strokeStyle='#e8c36a';g2.lineWidth=2*DPR;g2.beginPath();g2.moveTo(x,y0*.6);g2.lineTo(x,W-y0*.6);g2.stroke()}
+function drawSpec(W,al,run){const an=run&&LV.rig&&LV.rig.an,m=W*.07,x0=m,x1=W-m,yb=W-m*1.4,hmax=W*.62;
+  g2.globalAlpha=.2*al;g2.strokeStyle='#98a1b8';g2.lineWidth=DPR;g2.beginPath();g2.moveTo(x0,yb);g2.lineTo(x1,yb);g2.stroke();
+  const fmin=40,fmax=9000,lx=f=>x0+(x1-x0)*Math.log(f/fmin)/Math.log(fmax/fmin);
+  if(an){const bins=an.frequencyBinCount;if(!vis.fd||vis.fd.length!==bins)vis.fd=new Uint8Array(bins);an.getByteFrequencyData(vis.fd);const sr=LV.ctx.sampleRate,bw=sr/an.fftSize,nb=72,bwid=(x1-x0)/nb;
+    for(let b=0;b<nb;b++){const f0=fmin*Math.pow(fmax/fmin,b/nb),f1=fmin*Math.pow(fmax/fmin,(b+1)/nb);let i0=Math.floor(f0/bw),i1=Math.max(i0,Math.floor(f1/bw)),mx=0;for(let i=i0;i<=i1&&i<bins;i++)if(vis.fd[i]>mx)mx=vis.fd[i];
+      const v=Math.pow(mx/255,1.6),hh=v*hmax;g2.globalAlpha=(.35+.6*v)*al;g2.fillStyle=col(Math.floor(b/nb*S.layers.length*1.4));g2.fillRect(x0+b*bwid+1,yb-hh,Math.max(1,bwid-2),hh)}}
+  else{g2.globalAlpha=.6*al;g2.fillStyle='#98a1b8';g2.textAlign='center';g2.font=Math.round(W*.03)+'px system-ui,sans-serif';g2.fillText(T('Spectrul apare când pornește sunetul'),W/2,W/2)}
+  g2.textAlign='center';g2.font=Math.round(W*.022)+'px system-ui,sans-serif';
+  S.field.tones.forEach((v,i)=>{if(!(v>0)||!S.field.on)return;const f=BEN[i][0],x=lx(f);g2.globalAlpha=.85*al;g2.strokeStyle='#e8c36a';g2.lineWidth=1.5*DPR;g2.beginPath();g2.moveTo(x,yb);g2.lineTo(x,yb+W*.02);g2.stroke();g2.fillStyle='#e8c36a';g2.fillText(String(Math.round(f)),x,yb+W*.05)});
+  const rx=lx(clamp(S.root,fmin,fmax));g2.globalAlpha=.6*al;g2.strokeStyle='#6ad0e8';g2.setLineDash([4*DPR,4*DPR]);g2.beginPath();g2.moveTo(rx,yb-hmax);g2.lineTo(rx,yb);g2.stroke();g2.setLineDash([])}
+function drawFrame(ts){
+  if(!S)return;const W=VW,al=clamp(S.view.dim,0,1),run=LV.running&&LV.ctx;
+  g2.globalAlpha=1;g2.fillStyle='#04050a';g2.fillRect(0,0,W,W);if(al<.02)return;
+  let cur=null,ph=((ts/1000)/Math.max(.5,S.cycle))%1,now=0;
+  if(run){now=LV.ctx.currentTime;cur=currentCycle(now);currentNote(now);
+    if(cur)ph=clamp((now-cur.start)/cur.len,0,.9999);else ph=0}
+  const m=S.view.mode;if(m==='lanes')drawLanes(W,cur,ph,al,!!cur);else if(m==='spec')drawSpec(W,al,!!run);else drawRings(W,cur,ph,al,!!cur);
+  g2.globalAlpha=1}
+function drawMeter(){const el=$('meter');if(!el)return;let v=0;const an=LV.running&&LV.rig&&LV.rig.an;
+  if(an){if(!vis.td||vis.td.length!==an.fftSize)vis.td=new Float32Array(an.fftSize);an.getFloatTimeDomainData(vis.td);let s=0;for(let i=0;i<vis.td.length;i+=4)s+=vis.td[i]*vis.td[i];v=Math.sqrt(s/(vis.td.length/4))}
+  vis.m=Math.max(v,vis.m*.92);el.style.width=Math.round(clamp(Math.sqrt(vis.m)*1.15,0,1)*100)+'%'}
+function loop(ts){rafId=requestAnimationFrame(loop);if(document.hidden)return;const run=LV.running;if(ts-lastDraw<(run?28:70))return;lastDraw=ts;
+  try{drawFrame(ts);drawMeter()}catch(e){if(!vis.err){vis.err=1;log('draw: '+e.message)}}
+  if(ts-vis.st>250){vis.st=ts;updateStatus()}
+  if(ts-vis.dg>600){vis.dg=ts;const d=$('k-diag');if(d&&d.open)$('diag').textContent=diagText()}}
+function drawNow(){sizeCanvas();try{drawFrame(performance.now())}catch(e){}}
+function startVisual(){sizeCanvas();addEventListener('resize',()=>{sizeCanvas();drawNow()});document.addEventListener('fullscreenchange',()=>setTimeout(()=>{sizeCanvas();drawNow()},80));
+  if('ResizeObserver' in window)new ResizeObserver(()=>{sizeCanvas()}).observe(cv);cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop)}
+/* ============ ENGLISH ============ */
+DICT.en={
+"Prea lung pentru memoria browserului: la {0} Hz poți exporta cel mult {1} min.": "Too long for the browser's memory: at {0} Hz you can export at most {1} min.",
+"Atmosfere": "Atmospheres",
+"Pragul": "The Threshold",
+"Intrare lentă, ancorare, calm": "Slow entry, grounding, calm",
+"Respirația": "Breath",
+"Inspir–expir, ritm 1:6:12 lent": "In–out breathing, slow 1:6:12 rhythm",
+"Inima": "The Heart",
+"Puls de inimă (72 BPM) sub o melodie lidiană": "Heartbeat (72 BPM) under a Lydian melody",
+"Ascensiunea": "Ascension",
+"Urcare luminoasă, progresie I–V–vi–IV": "Bright ascent, I–V–vi–IV progression",
+"Culminarea": "Culmination",
+"Solfeggio literal 396–741, gamma 40 Hz": "Literal Solfeggio 396–741, 40 Hz gamma",
+"Liniștirea": "Stillness",
+"Bol tibetan, cicluri foarte lungi": "Tibetan bowl, very long cycles",
+"Somn profund": "Deep sleep",
+"Rampă delta: 8 → 2 Hz în 20 minute": "Delta ramp: 8 → 2 Hz over 20 minutes",
+"Concentrare": "Focus",
+"Gamma 40 Hz, melodie limpede": "40 Hz gamma, clear melody",
+"Ritual": "Ritual",
+"Bol, tobă ritmică, pentatonică minoră": "Bowl, rhythmic drum, minor pentatonic",
+"Cosmos": "Cosmos",
+"Scara armonică, reverberație lungă": "Harmonic scale, long reverb",
+"Tensiune (dramatic)": "Tension (dramatic)",
+"Frigian, puls de inimă, orgă joasă": "Phrygian, heartbeat, low organ",
+"Atmosferă": "Atmosphere",
+"Boxe / sală": "Speakers / hall",
+"Căști": "Headphones",
+"Intensitate": "Intensity",
+"Accelerează ciclul și crește densitatea notelor.": "Speeds up the cycle and increases note density.",
+"Durată": "Duration",
+"Ascultare": "Listening",
+"Volum": "Volume",
+"Frecvențe benefice continue (Solfeggio, 432 Hz, 136,1 Hz)": "Continuous beneficial frequencies (Solfeggio, 432 Hz, 136.1 Hz)",
+"Pat de pulsații (unde cerebrale)": "Pulse bed (brainwave entrainment)",
+"Spectacol întreg: parcurge automat scenele": "Full show: play through the scenes automatically",
+"Repetă la nesfârșit": "Repeat endlessly",
+"Încheie lin (8 s)": "Fade out (8 s)",
+"⬇ Descarcă audio WAV": "⬇ Download WAV audio",
+"Reglaje rapide": "Quick settings",
+"Ciclu (s)": "Cycle (s)",
+"Un ciclu = o bătaie 1:1. Fiecare strat împarte ciclul în n bătăi egale (ex. 1:6:12).": "One cycle = one 1:1 beat. Each layer divides the cycle into n equal beats (e.g. 1:6:12).",
+"Rapoarte rapide": "Quick ratios",
+"Ciclu final (s)": "Final cycle (s)",
+"0 = fără. Morf de tempo (accelerando/ritardando) pe durata scenei sau a spectacolului.": "0 = none. Tempo morph (accelerando/ritardando) across the scene or the show.",
+"Spațializare": "Spatialization",
+"Centru": "Center",
+"Alternat stânga/dreapta": "Alternating left/right",
+"Circular (fix)": "Circular (fixed)",
+"Orbită (rotativ)": "Orbit (rotating)",
+"Aleatoriu": "Random",
+"Lățime stereo": "Stereo width",
+"Ritm și timp": "Rhythm and time",
+"Rădăcină": "Root",
+"OM — anul terestru": "OM — Earth year",
+"Solfeggio · ancorare": "Solfeggio · grounding",
+"Solfeggio · refacere": "Solfeggio · restoration",
+"Solfeggio · eliberare": "Solfeggio · release",
+"Solfeggio · schimbare": "Solfeggio · change",
+"La „verdi” · armonie": "A \"Verdi\" · harmony",
+"Solfeggio · transformare": "Solfeggio · transformation",
+"Solfeggio · relații": "Solfeggio · relationships",
+"Solfeggio · expresie": "Solfeggio · expression",
+"Solfeggio · intuiție": "Solfeggio · intuition",
+"Solfeggio · unitate": "Solfeggio · unity",
+"Personalizat (vezi „Hz propriu”)": "Custom (see \"Own Hz\")",
+"Hz propriu": "Own Hz",
+"Tonica melodiei, în Hz.": "The melody's tonic, in Hz.",
+"Scală": "Scale",
+"Tip scală": "Scale type",
+"Din bibliotecă": "From library",
+"Raporturi / cenți (Scala)": "Ratios / cents (Scala)",
+"EDO (diviziuni egale)": "EDO (equal divisions)",
+"Pentatonică majoră (just)": "Major pentatonic (just)",
+"Pentatonică minoră (just)": "Minor pentatonic (just)",
+"Major / ionic (just)": "Major / Ionian (just)",
+"Dorian (just)": "Dorian (just)",
+"Frigian (just)": "Phrygian (just)",
+"Lidian (just)": "Lydian (just)",
+"Mixolidian (just)": "Mixolydian (just)",
+"Eolian / minor natural (just)": "Aeolian / natural minor (just)",
+"Minor armonic (just)": "Harmonic minor (just)",
+"Hirajoshi (japoneză)": "Hirajoshi (Japanese)",
+"In-sen (japoneză)": "In-sen (Japanese)",
+"Pentatonică suspendată": "Suspended pentatonic",
+"Pitagoreică (7 note)": "Pythagorean (7 notes)",
+"Armonică (8–15)": "Harmonic (8–15)",
+"Fibonacci armonic (1·5·13·21)": "Harmonic Fibonacci (1·5·13·21)",
+"Secțiunea de aur (φ)": "Golden section (φ)",
+"Solfeggio 396–741 (literal)": "Solfeggio 396–741 (literal)",
+"Slendro (aproximativ)": "Slendro (approximate)",
+"Tonuri întregi (12-TET)": "Whole tones (12-TET)",
+"Cromatică (12-TET)": "Chromatic (12-TET)",
+"Raporturi": "Ratios",
+"Ex.: 9/8 5/4 3/2 — sau cenți cu punct zecimal: 204.0 386.3 702.0": "E.g.: 9/8 5/4 3/2 — or cents with a decimal point: 204.0 386.3 702.0",
+"N-EDO": "N-EDO",
+"Trepte EDO": "EDO steps",
+"Ex. pentru 19-EDO: 0 3 6 11 14": "E.g. for 19-EDO: 0 3 6 11 14",
+"Melodie": "Melody",
+"Sămânță": "Seed",
+"Aceeași sămânță = aceeași melodie, la fiecare spectacol.": "Same seed = same melody, in every performance.",
+"Densitate": "Density",
+"Se aplică tuturor straturilor melodice și arpegiilor.": "Applies to all melodic layers and arpeggios.",
+"Variație": "Variation",
+"Armonie": "Harmony",
+"Progresie armonică": "Chord progression",
+"Progresie": "Progression",
+"Static (I)": "Static (I)",
+"i – VII – VI – VII": "i – VII – VI – VII",
+"Pachelbel (8 acorduri)": "Pachelbel (8 chords)",
+"I – II (hipnotic)": "I – II (hypnotic)",
+"Spirală de cvarte": "Spiral of fourths",
+"Personalizat…": "Custom…",
+"Grade (progresie)": "Degrees (progression)",
+"Gradele scalei, 0 = rădăcina. Ex.: 0 4 5 3": "Scale degrees, 0 = the root. E.g.: 0 4 5 3",
+"Cicluri / acord": "Cycles / chord",
+"Tip acord": "Chord type",
+"Triadă (1-3-5)": "Triad (1-3-5)",
+"Septimă (1-3-5-7)": "Seventh (1-3-5-7)",
+"Sus2 (1-2-5)": "Sus2 (1-2-5)",
+"Sus4 (1-4-5)": "Sus4 (1-4-5)",
+"Cvintă + octavă": "Fifth + octave",
+"Add9": "Add9",
+"Deschis (1-5-10)": "Open (1-5-10)",
+"Frecvențe și melodie": "Frequencies and melody",
+"Șablon strat": "Layer template",
+"Temelie (pad)": "Foundation (pad)",
+"Melodie (clopot)": "Melody (bell)",
+"Arpegiu (pluck)": "Arpeggio (pluck)",
+"Acorduri (cor)": "Chords (choir)",
+"Bătaie de inimă": "Heartbeat",
+"Respirație": "Breath",
+"Tic ritmic": "Rhythmic tick",
+"Bol tibetan": "Tibetan bowl",
+"+ Adaugă strat": "+ Add layer",
+"Straturi (ritm 1:n)": "Layers (1:n rhythm)",
+"Mod": "Mode",
+"Fără": "None",
+"Izocronic — pulsații de volum (merge pe boxe)": "Isochronic — volume pulses (works on speakers)",
+"Monaural — bătăi acustice (boxe sau căști)": "Monaural — acoustic beats (speakers or headphones)",
+"Binaural — două tonuri (doar căști)": "Binaural — two tones (headphones only)",
+"Binaural funcționează doar cu căști. Pe boxe sau în sală folosește izocronic sau monaural.": "Binaural only works with headphones. On speakers or in a hall, use isochronic or monaural.",
+"Pulsație (Hz)": "Pulse (Hz)",
+"delta joasă": "low delta",
+"delta (somn)": "delta (sleep)",
+"theta (meditație)": "theta (meditation)",
+"theta înaltă (vis)": "high theta (dreaming)",
+"Schumann": "Schumann",
+"alpha (relaxare)": "alpha (relaxation)",
+"alpha înaltă / SMR": "high alpha / SMR",
+"beta joasă (calm atent)": "low beta (calm alertness)",
+"beta (activ)": "beta (active)",
+"gamma (concentrare)": "gamma (focus)",
+"Personalizat (vezi „Pulsație proprie”)": "Custom (see \"Own pulse\")",
+"Pulsație proprie (Hz)": "Own pulse (Hz)",
+"Pulsație finală (Hz)": "Final pulse (Hz)",
+"0 = fără rampă. Ex.: 8 → 2 Hz pentru coborâre spre somn, 4 → 10 Hz pentru trezire lină.": "0 = no ramp. E.g.: 8 → 2 Hz to descend toward sleep, 4 → 10 Hz for a gentle wake-up.",
+"Durata rampei (min)": "Ramp duration (min)",
+"Nivel": "Level",
+"Purtătoare (Hz)": "Carrier (Hz)",
+"Personalizat (vezi „Purtătoare proprie”)": "Custom (see \"Own carrier\")",
+"Purtătoare proprie (Hz)": "Own carrier (Hz)",
+"Forma pulsației": "Pulse shape",
+"Sinus (blând)": "Sine (gentle)",
+"Triunghi": "Triangle",
+"Pătrat moale": "Soft square",
+"Adâncimea pulsației": "Pulse depth",
+"Unde cerebrale (pat sonor)": "Brainwaves (sound bed)",
+"Câmp activ (tonuri sinusoidale continue)": "Field on (continuous sine tones)",
+"Tonuri": "Tones",
+"Solfeggio 396–852": "Solfeggio 396–852",
+"Toate": "All",
+"Niciunul": "None",
+"Respirație legată de ciclu": "Breathing tied to the cycle",
+"Adâncimea respirației": "Breathing depth",
+"Respirații / ciclu": "Breaths / cycle",
+"Lărgime stereo (cenți)": "Stereo spread (cents)",
+"Detunează fin canalele stânga/dreapta ale fiecărui ton, pentru un câmp „viu”.": "Slightly detunes the left/right channels of each tone, for a \"living\" field.",
+"Câmp de frecvențe benefice": "Beneficial frequency field",
+"Reverb": "Reverb",
+"Cantitate": "Amount",
+"Dimensiune (s)": "Size (s)",
+"Amortizare înalte": "High-frequency damping",
+"Pre-delay (s)": "Pre-delay (s)",
+"Delay sincronizat cu ciclul": "Delay synced to the cycle",
+"Delay activ": "Delay on",
+"Împarte ciclul în": "Divide the cycle into",
+"Număr de diviziuni": "Number of divisions",
+"Timp de întârziere = ciclu ÷ „împarte” × „număr”.": "Delay time = cycle ÷ \"divide\" × \"number\".",
+"Feedback": "Feedback",
+"Filtru ton (Hz)": "Tone filter (Hz)",
+"Egalizare și dinamică": "EQ and dynamics",
+"Joase (dB)": "Low (dB)",
+"Medii (dB)": "Mid (dB)",
+"Înalte (dB)": "High (dB)",
+"Filtru trece-sus (Hz)": "High-pass filter (Hz)",
+"Prag compresor (dB)": "Compressor threshold (dB)",
+"Limitatorul protejează urechile și boxele.": "The limiter protects ears and speakers.",
+"Raport compresor": "Compressor ratio",
+"Mono (pentru un singur difuzor în sală)": "Mono (for a single speaker in the hall)",
+"Sunet și efecte": "Sound and effects",
+"Inele (poliritm)": "Rings (polyrhythm)",
+"Culoare (benzi)": "Lanes",
+"Spectru": "Spectrum",
+"Luminozitate ecran": "Screen brightness",
+"În sală, un ecran luminos distrage publicul: coboară luminozitatea sau alege negru (butonul ◐).": "In a hall, a bright screen distracts the audience: lower the brightness or choose black (the ◐ button).",
+"Vizualizare": "Visualization",
+"Atmosferă pentru scenă nouă": "Atmosphere for new scene",
+"Scenele se redau una după alta când „Spectacol întreg” este bifat. Fiecare scenă aduce propriul ritm, propriile frecvențe și propriul pat sonor.": "Scenes play one after another when \"Full show\" is checked. Each scene brings its own rhythm, its own frequencies and its own sound bed.",
+"Spectacol întreg: parcurge scenele automat": "Full show: play through the scenes automatically",
+"Repetă lista la nesfârșit": "Repeat the list endlessly",
+"+ Adaugă scenă": "+ Add scene",
+"+ Scenă din starea curentă": "+ Scene from current state",
+"Revino la spectacolul implicit": "Back to the default show",
+"Scene (spectacol)": "Scenes (show)",
+"Ora de start (oră:minut:secundă)": "Start time (hour:minute:second)",
+"Fiecare telefon generează aceeași muzică din aceeași sămânță și pornește la aceeași oră de pe ceasul propriu. Ceasul trebuie setat automat (rețea/GPS). Rețeaua nu este folosită în timpul spectacolului.": "Each phone generates the same music from the same seed and starts at the same time by its own clock. The clock must be set automatically (network/GPS). The network is not used during the show.",
+"Mod sincronizat (pornire la oră fixă)": "Synced mode (start at a fixed time)",
+"Peste 1 min": "In 1 min",
+"Peste 5 min": "In 5 min",
+"Peste 15 min": "In 15 min",
+"Pornește acum, fără oră": "Start now, no set time",
+"Intră din mers dacă spectacolul a început deja": "Join mid-show if the show has already started",
+"Telefonul sare direct la momentul corect din spectacol.": "The phone jumps straight to the correct moment of the show.",
+"Decalaj acest telefon (ms)": "This phone's offset (ms)",
+"Pozitiv = întârzie. Aliniază după ureche cu testul de ceas de mai jos.": "Positive = delays. Align by ear with the clock test below.",
+"Straturi redate pe acest dispozitiv": "Layers played on this device",
+"Poziție forțată": "Forced position",
+"Normală (după spațializare)": "Normal (per spatialization)",
+"Doar stânga": "Left only",
+"Doar dreapta": "Right only",
+"Test de ceas (clic la secundă)": "Clock test (click every second)",
+"Trimite codul celorlalte telefoane (Importă din cod).": "Send the code to the other phones (Import from code).",
+"Copiază codul de partajare": "Copy the share code",
+"Sincronizare între telefoane (teatru imersiv)": "Phone sync (immersive theatre)",
+"Durata exportului (min)": "Export duration (min)",
+"Potrivește cu spectacolul": "Match the show",
+"Rată de eșantionare": "Sample rate",
+"16 bit": "16-bit",
+"24 bit": "24-bit",
+"Adâncime": "Bit depth",
+"⬇ Audio WAV": "⬇ WAV audio",
+"Un WAV pentru fiecare strat, plus pat și câmp (max. 5 min pe pistă).": "One WAV per layer, plus bed and field (max. 5 min per stem).",
+"⬇ Piste separate (ZIP)": "⬇ Separate stems (ZIP)",
+"⬇ MIDI": "⬇ MIDI",
+"⬇ Fișă de scene (CSV)": "⬇ Scene sheet (CSV)",
+"⬇ Configurație (JSON)": "⬇ Configuration (JSON)",
+"Export (audio, MIDI, fișe)": "Export (audio, MIDI, sheets)",
+"Lipește aici un cod sau un link de partajare": "Paste a share code or link here",
+"Cod de importat": "Code to import",
+"Fișier JSON": "JSON file",
+"Numele spectacolului": "Show name",
+"Nume presetare": "Preset name",
+"Presetări salvate pe acest dispozitiv": "Presets saved on this device",
+"Salvează presetarea curentă": "Save current preset",
+"Partajare": "Sharing",
+"Copiază codul": "Copy code",
+"Copiază linkul": "Copy link",
+"Cod": "Code",
+"La import păstrez mască, poziție și decalaj ale acestui dispozitiv": "On import, keep this device's mask, position and offset",
+"Importă din cod": "Import from code",
+"Importă din fișier JSON": "Import from JSON file",
+"Resetează tot la valorile implicite": "Reset everything to defaults",
+"Presetări, partajare, import": "Presets, sharing, import",
+"Copiază diagnoza": "Copy diagnostics",
+"Diagnoză": "Diagnostics",
+"Mut": "Mute",
+"Solo": "Solo",
+"Temelie (fundament)": "Foundation (bass)",
+"Mută sus": "Move up",
+"Mută jos": "Move down",
+"Duplică": "Duplicate",
+"Șterge": "Delete",
+"Activ": "Active",
+"Nume": "Name",
+"Rol": "Role",
+"Arpegiu": "Arpeggio",
+"Acorduri": "Chords",
+"Puls / percuție": "Pulse / percussion",
+"Voce": "Voice",
+"Pad (moale)": "Pad (soft)",
+"Clopot": "Bell",
+"Pluck": "Pluck",
+"Sinus": "Sine",
+"Orgă": "Organ",
+"Sticlă (armonică)": "Glass (harmonica)",
+"FM (pian electric)": "FM (electric piano)",
+"Cor (formanți)": "Choir (formants)",
+"Respirație (zgomot)": "Breath (noise)",
+"Tic (clic moale)": "Tick (soft click)",
+"Bătăi / ciclu (n)": "Beats / cycle (n)",
+"Octavă": "Octave",
+"Reverb (send)": "Reverb (send)",
+"Generare": "Generation",
+"Contur melodic": "Melodic contour",
+"Mers aleatoriu": "Random walk",
+"Arc": "Arch",
+"Ascendent": "Ascending",
+"Descendent": "Descending",
+"Pendul": "Pendulum",
+"Secțiunea de aur": "Golden section",
+"Static": "Static",
+"Grad minim": "Lowest degree",
+"Grad maxim": "Highest degree",
+"−1 = automat (o octavă și jumătate).": "−1 = automatic (an octave and a half).",
+"Fraza (cicluri)": "Phrase (cycles)",
+"Motivul de bază se schimbă la fiecare frază; variația apare în interior.": "The base motif changes with every phrase; variation happens within it.",
+"Tipar arpegiu": "Arpeggio pattern",
+"Sus": "Up",
+"Jos": "Down",
+"Sus–jos": "Up–down",
+"Sărit 0-4-2-6": "Skipping 0-4-2-6",
+"Sursă arpegiu": "Arpeggio source",
+"Urmează melodia": "Follows the melody",
+"Acordul curent": "Current chord",
+"Tipar temelie": "Foundation pattern",
+"Rădăcină–cvintă": "Root–fifth",
+"Doar rădăcina": "Root only",
+"Octave": "Octaves",
+"Pe acord": "On the chord",
+"Ritm euclidian": "Euclidean rhythm",
+"Pulsații (k din n)": "Pulses (k of n)",
+"Rotație": "Rotation",
+"Grupare accent": "Accent grouping",
+"0 = accent doar pe prima bătaie; 3 = accent din 3 în 3.": "0 = accent only on the first beat; 3 = accent every 3rd beat.",
+"Durată notă (×)": "Note length (×)",
+"Variație velocity": "Velocity variation",
+"Swing": "Swing",
+"Umanizare (ms)": "Humanize (ms)",
+"Spațiu și efecte": "Space and effects",
+"Poziție": "Position",
+"Automată (spațializare globală)": "Automatic (global spatialization)",
+"Fixă": "Fixed",
+"Stânga ↔ dreapta": "Left ↔ right",
+"Delay (send)": "Delay (send)",
+"Formă de undă": "Tone shaping",
+"Atac (s)": "Attack (s)",
+"0 = automat, în funcție de voce.": "0 = automatic, depending on the voice.",
+"Decădere (s)": "Decay (s)",
+"0 = automat.": "0 = automatic.",
+"Luminozitate": "Brightness",
+"Detune (cenți)": "Detune (cents)",
+"Vibrato": "Vibrato",
+"Personalizată (capturată)": "Custom (captured)",
+"Activă": "Active",
+"Durată (min)": "Duration (min)",
+"Aplică parametrii scenei pe setările curente.": "Applies the scene's parameters to the current settings.",
+"⤓ Încarcă în editor": "⤓ Load into editor",
+"Memorează tot ce vezi acum (straturi, frecvențe, efecte, pulsații) ca scenă.": "Stores everything you see now (layers, frequencies, effects, pulses) as a scene.",
+"⤒ Capturează starea curentă": "⤒ Capture current state",
+"Durata totală: {0} · {1} scene active": "Total duration: {0} · {1} active scenes",
+"Nicio presetare salvată încă.": "No preset saved yet.",
+"▶ Pornește": "▶ Start",
+"⏸ Pauză": "⏸ Pause",
+"Încheie lin, în 8 secunde": "Fade out over 8 seconds",
+"Încheie lin": "Fade out",
+"Altă melodie (altă sămânță)": "Another melody (new seed)",
+"Ecran complet": "Full screen",
+"Ecran negru (nu luminează sala)": "Black screen (does not light the hall)",
+"Alege o atmosferă și apasă Pornește (sau Spațiu). Pentru binaural folosește căști.": "Choose an atmosphere and press Start (or Space). For binaural, use headphones.",
+"Simplu": "Simple",
+"Mediu": "Medium",
+"Complex": "Complex",
+"poliritm 1:1 · 1:6 · 1:12 · frecvențe benefice · teatru imersiv": "polyrhythm 1:1 · 1:6 · 1:12 · beneficial frequencies · immersive theatre",
+"Frecvențele Solfeggio, 432 Hz, 136,1 Hz (OM) și pulsațiile Schumann/theta/alpha/gamma țin de tradiția de bunăstare și relaxare; efectele terapeutice nu sunt dovedite științific, iar aplicația nu înlocuiește îngrijirea medicală. Anunță publicul că este o experiență sonoră continuă și evită volumele mari.": "The Solfeggio frequencies, 432 Hz, 136.1 Hz (OM) and the Schumann/theta/alpha/gamma pulses belong to wellness and relaxation traditions; therapeutic effects are not scientifically proven, and this app does not replace medical care. Tell the audience it is a continuous sound experience, and avoid high volumes.",
+"offline, fără urmărire, fără biblioteci externe": "offline, no tracking, no external libraries",
+"Salt la controale": "Skip to controls",
+"Nivel interfață": "Interface level",
+"Limba": "Language",
+"Accesibilitate": "Accessibility",
+"Vizualizare poliritm": "Polyrhythm visualization",
+"Scenă": "Scene",
+"Controale": "Controls",
+"Salt la secțiune": "Jump to section",
+"CADENȚA — generator poliritmic 1:1 · 1:6 · 1:12 cu frecvențe benefice pentru teatru imersiv": "CADENȚA — 1:1 · 1:6 · 1:12 polyrhythm generator with beneficial frequencies for immersive theatre",
+"Înapoi sus": "Back to top",
+"Mărime interfață": "Interface size",
+"Mărește": "Enlarge",
+"Micșorează": "Shrink",
+"Potrivește (mărime implicită)": "Fit (default size)",
+"Potrivește": "Fit",
+"Distribuie": "Share",
+"Distribuie aplicația": "Share the app",
+"Încearcă CADENȚA — generator de melodii poliritmice cu frecvențe benefice, offline și gratuit.": "Try CADENȚA — a polyrhythmic melody generator with beneficial frequencies, offline and free.",
+"Trimite prin e-mail": "Send by email",
+"Copiază codul spectacolului": "Copy the show code",
+"Dimensiune estimată WAV: {0} MB (stereo).": "Estimated WAV size: {0} MB (stereo).",
+"Ciclu efectiv: {0} s. ": "Effective cycle: {0} s. ",
+"Treptele scalei": "Scale steps",
+"Mărime text": "Text size",
+"Spațiere": "Spacing",
+"Contrast ridicat": "High contrast",
+"Font lizibil (dislexie)": "Readable font (dyslexia)",
+"Reduce mișcarea": "Reduce motion",
+"Scurtături de tastatură": "Keyboard shortcuts",
+"Spațiu = pornește/oprește · P = pauză · F = ecran complet · B = ecran negru · 1 / 2 / 3 = nivelul interfeței · N = altă melodie": "Space = start/stop · P = pause · F = full screen · B = black screen · 1 / 2 / 3 = interface level · N = new melody",
+"Închide": "Close",
+"Resetează": "Reset",
+"Audio": "Audio",
+"Spectacol": "Show",
+"note": "notes",
+"voci active": "active voices",
+"cicluri sărite": "skipped cycles",
+"Ciclu efectiv": "Effective cycle",
+"scală": "scale",
+"acorduri": "chords",
+"Straturi": "Layers",
+"sămânță": "seed",
+"Jurnal": "Log",
+"Web Audio nu este disponibil în acest browser.": "Web Audio is not available in this browser.",
+"Fade-out {0} s…": "Fade-out {0} s…",
+"Test de ceas oprit.": "Clock test stopped.",
+"Test de ceas: clic la fiecare secundă; tonul înalt la fiecare 10 s.": "Clock test: a click every second; the high tone every 10 s.",
+"OfflineAudioContext indisponibil.": "OfflineAudioContext unavailable.",
+"Se randează…": "Rendering…",
+"Gata — fișier descărcat.": "Done — file downloaded.",
+"Eroare la randare: ": "Render error: ",
+"Stem {0}/{1}: {2}…": "Stem {0}/{1}: {2}…",
+"Gata — ZIP descărcat.": "Done — ZIP downloaded.",
+"(stems limitate la 5 min)": "(stems limited to 5 min)",
+"Gata — MIDI descărcat (microtonalitate prin pitch-bend ±2 semitonuri).": "Done — MIDI downloaded (microtonality via ±2 semitone pitch bend).",
+"Eroare: ": "Error: ",
+"Setări curente": "Current settings",
+"Gata — fișă de scene descărcată.": "Done — scene sheet downloaded.",
+"Gata — configurație salvată.": "Done — configuration saved.",
+"■ Oprește": "■ Stop",
+"▶ Reia": "▶ Resume",
+"acord": "chord",
+"Pornește în {0}…": "Starting in {0}…",
+"timp {0}": "time {0}",
+"în pauză": "paused",
+"Calm": "Calm",
+"Intens": "Intense",
+"Maxim 8 straturi.": "Maximum 8 layers.",
+"Trebuie să rămână cel puțin un strat.": "At least one layer must remain.",
+"Trebuie să rămână cel puțin o scenă.": "At least one scene must remain.",
+"Scena „{0}” încărcată în editor.": "Scene \"{0}\" loaded into the editor.",
+"Starea curentă a fost salvată în scena „{0}”.": "The current state was saved into scene \"{0}\".",
+"Scenă personalizată": "Custom scene",
+"Presetarea „{0}” a fost încărcată.": "Preset \"{0}\" loaded.",
+"Copiază manual textul selectat.": "Copy the selected text manually.",
+"Cod copiat. Lipește-l pe celelalte dispozitive la „Importă din cod”.": "Code copied. Paste it on the other devices under \"Import from code\".",
+"Configurația a fost încărcată.": "Configuration loaded.",
+"Fișier invalid.": "Invalid file.",
+"Presetare": "Preset",
+"Salvat: {0}": "Saved: {0}",
+"Link copiat.": "Link copied.",
+"Cod invalid.": "Invalid code.",
+"Cod importat.": "Code imported.",
+"Sigur? Apasă încă o dată": "Sure? Press once more",
+"Valori implicite restaurate.": "Defaults restored.",
+"latență": "latency",
+"acum": "now",
+"Diagnoză copiată.": "Diagnostics copied.",
+"negru": "black",
+"Spectrul apare când pornește sunetul": "The spectrum appears when the sound starts",
+"CADENȚA — generator de melodii poliritmice 1:1 · 1:6 · 1:12 cu frecvențe benefice, pentru teatru imersiv (offline, gratuit, fără urmărire).": "CADENȚA — polyrhythmic melody generator 1:1 · 1:6 · 1:12 with beneficial frequencies, for immersive theatre (offline, free, no tracking).",
+"Text copiat.": "Text copied.",
+"Rădăcină (Hz)": "Root (Hz)",
+"Unde": "Waves",
+"Pulsație final (Hz)": "Final pulse (Hz)",
+"Start": "Start"
+};
+/* ============ ACCESIBILITATE, ELEMENTE PLUTITOARE, SCURTĂTURI, PORNIRE ============ */
+const A11={fs:16,sp:1,hc:false,dys:false,rm:false};
+function applyA11y(){const r=document.documentElement.style,b=document.body;r.setProperty('--fs',A11.fs+'px');r.setProperty('--sp',String(A11.sp));b.classList.toggle('hc',!!A11.hc);b.classList.toggle('dys',!!A11.dys);b.classList.toggle('rm',!!A11.rm);lsSet('cadenta.a11y',A11)}
+function loadA11y(){const a=lsGet('cadenta.a11y');if(isObj(a))Object.assign(A11,a);else if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)A11.rm=true;A11.fs=clamp(+A11.fs||16,12,28);A11.sp=clamp(+A11.sp||1,1,1.8);applyA11y()}
+function a11yChk(key,label){const id='a11-'+key,c=h('input',{type:'checkbox',id,checked:A11[key]?true:null});c.onchange=()=>{A11[key]=c.checked;applyA11y()};return h('label',{class:'chk',for:id},c,T(label))}
+function a11yRange(key,label,min,max,step,fmt){const id='a11-'+key,v=h('span',{class:'val'},fmt(A11[key])),r=h('input',{type:'range',id,min,max,step,value:A11[key]});r.oninput=()=>{A11[key]=+r.value;v.textContent=fmt(A11[key]);applyA11y()};return h('div',{class:'row'},h('label',{for:id},T(label)),r,v)}
+function closeAa(){const a=$('aa');if(a){a.remove();const b=$('btnAa');if(b){b.setAttribute('aria-expanded','false');b.focus()}}}
+function toggleAa(){if($('aa')){closeAa();return}
+  const p=h('div',{id:'aa',role:'dialog','aria-label':T('Accesibilitate')},h('b',null,T('Accesibilitate')),
+    a11yRange('fs','Mărime text',12,28,1,v=>v+' px'),a11yRange('sp','Spațiere',1,1.8,.1,v=>'×'+(+v).toFixed(1)),
+    a11yChk('hc','Contrast ridicat'),a11yChk('dys','Font lizibil (dislexie)'),a11yChk('rm','Reduce mișcarea'),
+    h('details',null,h('summary',null,T('Scurtături de tastatură')),h('div',{class:'note'},T('Spațiu = pornește/oprește · P = pauză · F = ecran complet · B = ecran negru · 1 / 2 / 3 = nivelul interfeței · N = altă melodie'))),
+    h('div',{class:'btns'},btn('Închide',closeAa),btn('Resetează',()=>{Object.assign(A11,{fs:16,sp:1,hc:false,dys:false,rm:false});applyA11y();closeAa()})));
+  document.body.append(p);$('btnAa').setAttribute('aria-expanded','true');const f=p.querySelector('input');if(f)f.focus()}
+function zoomBy(d){A11.fs=d===0?16:clamp(A11.fs+d,12,28);applyA11y()}
+function shareApp(){const url=/^https?:/.test(location.href)?location.href.split('#')[0]:'',txt=T('CADENȚA — generator de melodii poliritmice 1:1 · 1:6 · 1:12 cu frecvențe benefice, pentru teatru imersiv (offline, gratuit, fără urmărire).');
+  if(navigator.share){navigator.share({title:'CADENȚA',text:txt,url:url||undefined}).catch(()=>{})}else copyText(txt+(url?' '+url:''),T('Text copiat.'))}
+function buildFloating(){['aa','zoombar','up','sharebar'].forEach(id=>{const e=$(id);if(e)e.remove()});
+  const up=h('button',{id:'up',class:'fab',title:T('Înapoi sus'),'aria-label':T('Înapoi sus'),hidden:true,onclick:()=>scrollTo({top:0,behavior:A11.rm?'auto':'smooth'})},'↑');
+  const zb=h('div',{id:'zoombar',role:'group','aria-label':T('Mărime interfață')},h('button',{title:T('Mărește'),'aria-label':T('Mărește'),onclick:()=>zoomBy(1)},'+'),h('button',{title:T('Micșorează'),'aria-label':T('Micșorează'),onclick:()=>zoomBy(-1)},'−'),h('button',{title:T('Potrivește (mărime implicită)'),'aria-label':T('Potrivește'),onclick:()=>zoomBy(0)},'⤢'));
+  const sb=h('div',{id:'sharebar'}),tg=h('button',{class:'sb',title:T('Distribuie'),'aria-label':T('Distribuie'),'aria-expanded':'false'},'⇆'),box=h('div',{hidden:true,style:'display:flex;flex-direction:column;gap:5px'});
+  box.append(h('button',{class:'s',title:T('Distribuie aplicația'),onclick:shareApp},'⇪'),h('a',{href:'mailto:?subject='+encodeURIComponent('CADENȚA')+'&body='+encodeURIComponent(T('Încearcă CADENȚA — generator de melodii poliritmice cu frecvențe benefice, offline și gratuit.')),title:T('Trimite prin e-mail'),'aria-label':T('Trimite prin e-mail')},'✉'),h('button',{class:'s',title:T('Copiază codul spectacolului'),onclick:copyCode},'⧉'));
+  tg.onclick=()=>{box.hidden=!box.hidden;tg.setAttribute('aria-expanded',String(!box.hidden))};sb.append(tg,box);
+  document.body.append(up,zb,sb);onscroll=()=>{up.hidden=scrollY<500}}
+function retext(){const q=(s,a,v)=>{const e=document.querySelector(s);if(e)e.setAttribute(a,T(v))};
+  const sk=document.querySelector('.skip');if(sk)sk.textContent=T('Salt la controale');
+  q('#lvl','aria-label','Nivel interfață');q('#lang','aria-label','Limba');q('#btnAa','title','Accesibilitate');q('#cv','aria-label','Vizualizare poliritm');q('section.stagecol','aria-label','Scenă');q('#ctl','aria-label','Controale');q('#jump','aria-label','Salt la secțiune');
+  document.title=T('CADENȚA — generator poliritmic 1:1 · 1:6 · 1:12 cu frecvențe benefice pentru teatru imersiv');buildFloating()}
+/* ---- scurtături ---- */
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tag=t&&t.tagName;
+  if(e.key==='Escape'&&$('aa')){closeAa();return}
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+  if(e.key===' '&&tag==='BUTTON')return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();onPlay()}else if(k==='p'){livePause()}else if(k==='f'){toggleFs()}else if(k==='b'){S.view.dim=S.view.dim<.02?1:0;applyDim();syncUI();changed()}
+  else if(k==='1'||k==='2'||k==='3'){setLevel(+k)}else if(k==='n'){S.seed=1+Math.floor(Math.random()*99999);syncUI();changed()}});
+/* ---- sprijin discret (apare după câteva minute, o dată pe zi) ---- */
+function setupBmc(){const a=$('bmc'),today=new Date().toISOString().slice(0,10);if(lsGet('cadenta.bmc')===today)return;
+  a.addEventListener('click',()=>{lsSet('cadenta.bmc',today);setTimeout(()=>{a.hidden=true},400)});setTimeout(()=>{if(lsGet('cadenta.bmc')!==today)a.hidden=false},4*60*1000)}
+/* ---- pornire ---- */
+(function boot(){
+  let st=null,first=true;const m=/[#&]c=([^&]+)/.exec(location.hash);
+  if(m){const s=loadCode(m[1]);if(s){st=s;first=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+  if(!st){const raw=lsGet('cadenta.v2');if(raw){st=normalizeState(raw);first=false}}
+  S=st||mkDefaults();
+  if(first){const nl=(navigator.language||'ro').slice(0,2);if(LANGS.some(l=>l[0]===nl))S.ui.lang=nl}
+  LANG=LANGS.some(l=>l[0]===S.ui.lang)?S.ui.lang:'ro';S.ui.lang=LANG;document.documentElement.lang=LANG;
+  loadA11y();$('btnAa').onclick=toggleAa;$('btnAa').setAttribute('aria-expanded','false');
+  buildAll();applyDim();startVisual();drawNow();setupBmc();
+  addEventListener('pagehide',saveState);
+  if(!LV.running)updateStatus();
+  log('boot '+LANG+' lv'+S.lv)})();
+</script>
+</body>
+</html>
