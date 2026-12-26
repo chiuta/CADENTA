@@ -2,6 +2,11 @@
 
 Format: SemVer MAJOR.MINOR.PATCH. Date: AAAA-LL-ZZ.
 
+## 2.2.0 — 2026-12-26
+
+- Buton „Caută versiune nouă” în subsol (română și engleză). Numai la apăsare citește `app.json` de pe cadenta.chiuta.ro (serverul vede adresa IP), compară versiunile și arată rezultatul, cu o legătură care se deschide în filă separată. Nu reîncarcă pagina și nu oprește sunetul.
+- Tot nu există anunțuri sau verificări automate; afirmațiile despre rețea din README și din antetul paginii spun acum acest lucru. CSP permite `connect-src` către cadenta.chiuta.ro.
+
 ## 2.1.0 — 2026-12-26
 
 - Versiunea și data sunt afișate în subsol și declarate în pagină (`application-version`, `last-updated`).

@@ -2,7 +2,7 @@
 
 **English** · [Română](README.ro.md)
 
-Version: 2.1.0 · Last updated: 26 December 2026
+Version: 2.2.0 · Last updated: 26 December 2026
 
 Live in the browser: [cadenta.chiuta.ro](https://cadenta.chiuta.ro/)
 
@@ -101,7 +101,7 @@ An **Aa** panel offers text size, line spacing, high contrast, a dyslexia-friend
 
 ## Privacy
 
-Everything runs locally in your browser. The app makes **no network requests**, uses no analytics and sets no cookies. Settings and presets are stored only in your browser's local storage, on your own device. The only links to the outside world are plain links that you have to click: the license, and an optional "Buy Me a Coffee" button that appears after a few minutes of use.
+Everything runs locally in your browser. The app makes **no network requests on its own**, uses no analytics and sets no cookies. The one exception is the “Check for new version” button at the bottom of the page: only when you press it does the app read `app.json` from cadenta.chiuta.ro (that server sees your IP address), compare version numbers and show the answer. Nothing is downloaded or installed, the page is not reloaded and the sound keeps playing. Settings and presets are stored only in your browser's local storage, on your own device. The only links to the outside world are plain links that you have to click: the license, and an optional "Buy Me a Coffee" button that appears after a few minutes of use.
 
 ## Technical notes
 

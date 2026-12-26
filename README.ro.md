@@ -2,7 +2,7 @@
 
 [English](README.md) · **Română**
 
-Versiune: 2.1.0 · Ultima actualizare: 26 decembrie 2026
+Versiune: 2.2.0 · Ultima actualizare: 26 decembrie 2026
 
 Rulează direct în browser: [cadenta.chiuta.ro](https://cadenta.chiuta.ro/)
 
@@ -101,7 +101,7 @@ Panoul **Aa** oferă mărimea textului, spațierea rândurilor, contrast ridicat
 
 ## Confidențialitate
 
-Totul rulează local, în browserul tău. Aplicația **nu face cereri de rețea**, nu folosește statistici și nu setează cookie-uri. Setările și presetările se păstrează doar în stocarea locală a browserului, pe dispozitivul tău. Singurele legături către exterior sunt linkuri simple pe care trebuie să le apeși: licența și un buton opțional „Buy Me a Coffee”, care apare după câteva minute de utilizare.
+Totul rulează local, în browserul tău. Aplicația **nu face cereri de rețea de la sine**, nu folosește statistici și nu setează cookie-uri. Singura excepție este butonul „Caută versiune nouă” din subsol: numai când îl apeși, aplicația citește `app.json` de pe cadenta.chiuta.ro (serverul vede adresa ta IP), compară versiunile și arată răspunsul. Nu se descarcă și nu se instalează nimic, pagina nu se reîncarcă și sunetul continuă. Setările și presetările se păstrează doar în stocarea locală a browserului, pe dispozitivul tău. Singurele legături către exterior sunt linkuri simple pe care trebuie să le apeși: licența și un buton opțional „Buy Me a Coffee”, care apare după câteva minute de utilizare.
 
 ## Note tehnice
 

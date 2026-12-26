@@ -2,16 +2,17 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cxx77M7HGyTezdD9cYeDAQonpPCgGti4ke9sv9OkKZU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; media-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jY4KjmrGqtmbVZLKG5/BVYkiqoE0EW1coI3NkMS36QE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://cadenta.chiuta.ro; media-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07080d">
-<meta name="application-version" content="2.1.0">
+<meta name="application-version" content="2.2.0">
 <meta name="last-updated" content="2026-12-26">
 <title>CADENȚA — generator poliritmic 1:1 · 1:6 · 1:12 cu frecvențe benefice pentru teatru imersiv</title>
 <!--
   CADENȚA v2 — generator de melodii poliritmice cu frecvențe benefice (teatru imersiv)
   Copyright 2026 Alexandru-Ionuț Chiuță (Alexio) — Licență Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
-  Aplicație single-file, offline, trade-free: fără rețea, fără urmărire, fără biblioteci externe.
+  Aplicație single-file, offline, trade-free: fără urmărire, fără biblioteci externe.
+  Nu face nicio cerere în rețea de la sine; numai butonul „Caută versiune nouă” citește app.json, la apăsare.
 -->
 <style>
 :root{--bg:#07080d;--bg2:#0c0f18;--pn:#10131c;--pn2:#171c2b;--ln:#262d42;--tx:#e9ecf5;--mt:#98a1b8;--a:#e8c36a;--b:#6ad0e8;--c:#c58bff;--ok:#6fe3a1;--bad:#ff7b7b;--fs:16px;--r:12px;--sp:1}
@@ -96,6 +97,7 @@ details.card>summary{cursor:pointer;color:var(--a);padding:9px 0;font-weight:600
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#1d2338;border:1px solid var(--a);color:var(--tx);padding:9px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:.9rem;pointer-events:none}
 footer{max-width:900px;margin:10px auto 70px;padding:0 14px;color:var(--mt);font-size:.78rem;text-align:center}
 footer a{color:var(--mt)}
+#upd{margin-top:8px}#upd button{min-height:32px;padding:4px 10px;margin-right:6px;color:var(--tx)}#updst{min-height:1.4em;margin-top:4px}#updst a{color:var(--a)}
 #bmc{display:inline-block;margin:10px 0 0;background:#ffdd00;color:#111;border-radius:999px;padding:6px 16px;text-decoration:none;font-weight:600}
 .fab{position:fixed;z-index:50;background:var(--pn2);border:1px solid var(--ln);color:var(--tx);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0}
 #up{right:10px;bottom:10px}
@@ -139,7 +141,8 @@ body.blk header.top,body.blk #ctl,body.blk footer,body.blk .status{visibility:hi
 </main>
 <footer>
   <div id="legal"></div>
-  <div id="app-version">v 2.1.0 · 2026-12-26</div>
+  <div id="app-version">v 2.2.0 · 2026-12-26</div>
+  <div id="upd"><button type="button" id="updbtn">Caută versiune nouă</button> <span id="updnote"></span><div id="updst" role="status" aria-live="polite"></div></div>
   <a id="bmc" href="https://buymeacoffee.com/echo.of.the.strings" target="_blank" rel="noopener" hidden>☕ Buy Me a Coffee</a>
 </footer>
 <div id="toast" hidden role="status"></div>
@@ -761,6 +764,7 @@ function buildAll(){BINDS.length=0;LBINDS=[];CARDS.length=0;const P=$('panels');
   $('legal').textContent='';
   $('legal').append(T('Frecvențele Solfeggio, 432 Hz, 136,1 Hz (OM) și pulsațiile Schumann/theta/alpha/gamma țin de tradiția de bunăstare și relaxare; efectele terapeutice nu sunt dovedite științific, iar aplicația nu înlocuiește îngrijirea medicală. Anunță publicul că este o experiență sonoră continuă și evită volumele mari.'),h('br'),
     '© 2026 Alexandru-Ionuț Chiuță (Alexio) · ',h('a',{href:'https://www.apache.org/licenses/LICENSE-2.0',target:'_blank',rel:'noopener'},'Apache-2.0'),' · ',T('offline, fără urmărire, fără biblioteci externe'));
+  $('updbtn').textContent=T('Caută versiune nouă');$('updnote').textContent=T('Numai la apăsare: contactează cadenta.chiuta.ro, care îți vede adresa IP.');$('updst').textContent='';
   document.body.dataset.lv=String(S.lv);if(typeof retext==='function')retext();syncUI()}
 /* ============ PANOURI (1/2): atmosfere, reglaje rapide, ritm, frecvențe, straturi ============ */
 const benOpts=()=>BEN.map(b=>[b[0],fmtHz(b[0])+' — '+T(b[1]),true]);
@@ -1439,6 +1443,12 @@ DICT.en={
 "poliritm 1:1 · 1:6 · 1:12 · frecvențe benefice · teatru imersiv": "polyrhythm 1:1 · 1:6 · 1:12 · beneficial frequencies · immersive theatre",
 "Frecvențele Solfeggio, 432 Hz, 136,1 Hz (OM) și pulsațiile Schumann/theta/alpha/gamma țin de tradiția de bunăstare și relaxare; efectele terapeutice nu sunt dovedite științific, iar aplicația nu înlocuiește îngrijirea medicală. Anunță publicul că este o experiență sonoră continuă și evită volumele mari.": "The Solfeggio frequencies, 432 Hz, 136.1 Hz (OM) and the Schumann/theta/alpha/gamma pulses belong to wellness and relaxation traditions; therapeutic effects are not scientifically proven, and this app does not replace medical care. Tell the audience it is a continuous sound experience, and avoid high volumes.",
 "offline, fără urmărire, fără biblioteci externe": "offline, no tracking, no external libraries",
+"Caută versiune nouă": "Check for new version",
+"Numai la apăsare: contactează cadenta.chiuta.ro, care îți vede adresa IP.": "Only when pressed: contacts cadenta.chiuta.ro, which sees your IP address.",
+"Se verifică…": "Checking\u2026",
+"Ai cea mai nouă versiune.": "You have the latest version.",
+"Există o versiune nouă:": "A new version is available:",
+"Nu s-a putut verifica (fără internet sau server indisponibil).": "Could not check (no internet or server unavailable).",
 "Salt la controale": "Skip to controls",
 "Nivel interfață": "Interface level",
 "Limba": "Language",
@@ -1575,6 +1585,31 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 /* ---- sprijin discret (apare după câteva minute, o dată pe zi) ---- */
 function setupBmc(){const a=$('bmc'),today=new Date().toISOString().slice(0,10);if(lsGet('cadenta.bmc')===today)return;
   a.addEventListener('click',()=>{lsSet('cadenta.bmc',today);setTimeout(()=>{a.hidden=true},400)});setTimeout(()=>{if(lsGet('cadenta.bmc')!==today)a.hidden=false},4*60*1000)}
+/* ---- „Caută versiune nouă”: numai la apăsare citește app.json de pe cadenta.chiuta.ro ----
+   Nu reîncarcă pagina și nu atinge sunetul; legătura spre versiunea nouă se deschide în filă separată. */
+const SITE='https://cadenta.chiuta.ro/';
+function verParts(v){const m=typeof v==='string'&&/^(\d+(?:\.\d+){0,3})(?:-([0-9A-Za-z.-]+))?$/.exec(v);
+  return m?{n:m[1].split('.').map(Number),p:m[2]?m[2].split('.'):null}:null}
+function verCmp(a,b){/* ordinea semver: pozitiv dacă a este mai nouă decât b */
+  for(let i=0;i<Math.max(a.n.length,b.n.length);i++){const d=(a.n[i]||0)-(b.n[i]||0);if(d)return d}
+  if(!a.p||!b.p)return a.p?-1:b.p?1:0;
+  for(let i=0;i<Math.max(a.p.length,b.p.length);i++){const x=a.p[i],y=b.p[i];if(x===undefined)return -1;if(y===undefined)return 1;
+    const nx=/^\d+$/.test(x),ny=/^\d+$/.test(y);if(nx&&ny){if(+x!==+y)return +x-+y}else if(nx!==ny)return nx?-1:1;else if(x!==y)return x<y?-1:1}
+  return 0}
+let updBusy=false;
+async function checkUpdate(){
+  if(updBusy)return;updBusy=true;
+  const st=$('updst'),ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort()},10000);
+  st.textContent=T('Se verifică…');
+  try{
+    const r=await fetch(SITE+'app.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ac?ac.signal:undefined});
+    const d=r.ok?await r.json():null,latest=d&&verParts(d.version),here=verParts(document.querySelector('meta[name="application-version"]').content);
+    if(!latest||!here)throw new Error('app.json');
+    if(verCmp(latest,here)>0){st.textContent=T('Există o versiune nouă:')+' ';st.append(h('a',{href:SITE,target:'_blank',rel:'noopener'},d.version))}
+    else st.textContent=T('Ai cea mai nouă versiune.');
+  }catch(e){st.textContent=T('Nu s-a putut verifica (fără internet sau server indisponibil).')}
+  finally{clearTimeout(tm);updBusy=false}
+}
 /* ---- pornire ---- */
 (function boot(){
   let st=null,first=true;const m=/[#&]c=([^&]+)/.exec(location.hash);
@@ -1583,7 +1618,7 @@ function setupBmc(){const a=$('bmc'),today=new Date().toISOString().slice(0,10);
   S=st||mkDefaults();
   if(first){const nl=(navigator.language||'ro').slice(0,2);if(LANGS.some(l=>l[0]===nl))S.ui.lang=nl}
   LANG=LANGS.some(l=>l[0]===S.ui.lang)?S.ui.lang:'ro';S.ui.lang=LANG;document.documentElement.lang=LANG;
-  loadA11y();$('btnAa').onclick=toggleAa;$('btnAa').setAttribute('aria-expanded','false');
+  loadA11y();$('updbtn').onclick=checkUpdate;$('btnAa').onclick=toggleAa;$('btnAa').setAttribute('aria-expanded','false');
   buildAll();applyDim();startVisual();drawNow();setupBmc();
   addEventListener('pagehide',saveState);
   if(!LV.running)updateStatus();
