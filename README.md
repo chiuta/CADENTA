@@ -2,7 +2,7 @@
 
 **English** · [Română](README.ro.md)
 
-Version: 2.0.1 · Last updated: 19 December 2026
+Version: 2.1.0 · Last updated: 26 December 2026
 
 Live in the browser: [cadenta.chiuta.ro](https://cadenta.chiuta.ro/)
 
