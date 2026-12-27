@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jY4KjmrGqtmbVZLKG5/BVYkiqoE0EW1coI3NkMS36QE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://cadenta.chiuta.ro; media-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+0004ZiihMLy0TVp3FsVWbMoahQt+w6a9RI8dpXmre4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://cadenta.chiuta.ro; media-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07080d">
 <meta name="application-version" content="2.2.0">
@@ -554,20 +554,21 @@ function releaseWake(){try{LV.wake&&LV.wake.release()}catch(e){}LV.wake=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LV.running)acquireWake()});
 async function liveStart(opt){
   if(LV.running)return;opt=opt||{};
+  LV.show=cl(S);
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){toast(T('Web Audio nu este disponibil în acest browser.'));return}
   const c=new AC({latencyHint:'playback'});try{await c.resume()}catch(e){}
-  const now=c.currentTime;LV.ctx=c;LV.rig=makeRig(c,S,{analyser:true});
-  let startAtMs=Date.now()+350;if(S.sync.on&&opt.startAtMs&&(opt.startAtMs>Date.now()||S.sync.late))startAtMs=opt.startAtMs;
-  LV.startAtMs=startAtMs;LV.T0=now+(startAtMs-Date.now())/1000+(S.sync.on?S.sync.off/1000:0);
+  const now=c.currentTime;LV.ctx=c;LV.rig=makeRig(c,LV.show,{analyser:true});
+  let startAtMs=Date.now()+350;if(LV.show.sync.on&&opt.startAtMs&&(opt.startAtMs>Date.now()||LV.show.sync.late))startAtMs=opt.startAtMs;
+  LV.startAtMs=startAtMs;LV.T0=now+(startAtMs-Date.now())/1000+(LV.show.sync.on?LV.show.sync.off/1000:0);
   Object.assign(LV,{queue:[],cycles:[],voices:[],noteLog:[],curNote:null,ending:false,paused:false,sceneIdx:-1,sceneT0:0,lastScene:undefined,notes:0,skipped:0,chord:null});
-  LV.tl=makeTimeline(S,{onScene:(j,t)=>{LV.sceneIdx=j;LV.sceneT0=t;if(typeof onSceneUI==='function')onSceneUI(j)}});
-  LV.rig.setIR(S.fx.rev,true);
-  const E0=effective(S);LV.rig.apply(S,now,E0.len,null,bedPlan(S,0,0),Math.max(now,LV.T0));
-  const tg=Math.pow(clamp(S.fx.master,0,1),1.6),mg=LV.rig.master.gain;mg.cancelScheduledValues(now);mg.setValueAtTime(0,now);mg.setTargetAtTime(tg,now,.8);
+  LV.tl=makeTimeline(LV.show,{onScene:(j,t)=>{LV.sceneIdx=j;LV.sceneT0=t;if(typeof onSceneUI==='function')onSceneUI(j)}});
+  LV.rig.setIR(LV.show.fx.rev,true);
+  const E0=effective(LV.show);LV.rig.apply(LV.show,now,E0.len,null,bedPlan(LV.show,0,0),Math.max(now,LV.T0));
+  const tg=Math.pow(clamp(LV.show.fx.master,0,1),1.6),mg=LV.rig.master.gain;mg.cancelScheduledValues(now);mg.setValueAtTime(0,now);mg.setTargetAtTime(tg,now,.8);
   LV.running=true;LV.timer=setInterval(liveTick,40);liveTick();acquireWake();log('start sr='+c.sampleRate+' T0='+LV.T0.toFixed(2));
   if(typeof onLiveState==='function')onLiveState()}
-function applyAt(tw,len){const showT=Math.max(0,tw-LV.T0);LV.rig.setIR(S.fx.rev,false);LV.rig.apply(S,tw,len,null,bedPlan(S,showT,LV.sceneT0),tw)}
+function applyAt(tw,len){const showT=Math.max(0,tw-LV.T0);LV.rig.setIR(LV.show.fx.rev,false);LV.rig.apply(LV.show,tw,len,null,bedPlan(LV.show,showT,LV.sceneT0),tw)}
 function beginEnd(tAbs,fade){if(LV.ending)return;LV.ending=true;fade=fade||4;const r=LV.rig,c=LV.ctx;r.hold=true;
   try{r.master.gain.cancelScheduledValues(tAbs-.01);r.master.gain.setTargetAtTime(0,tAbs,fade/3.3)}catch(e){}
   LV.endTimer=setTimeout(()=>liveStop(.3),Math.max(0,tAbs-c.currentTime+fade+.4)*1000)}
@@ -581,19 +582,21 @@ function liveTick(){
     if(tAbs+rec.len<now-.05){LV.skipped++;continue}
     if(rec.scene!==LV.lastScene){LV.lastScene=rec.scene;applyAt(Math.max(now,tAbs),rec.len)}
     const g=genCycle(rec.E,rec.ci,rec.t0,rec.len);LV.chord=g.chord;
-    LV.cycles.push({start:tAbs,len:rec.len,ci:rec.ci,scene:rec.scene,chord:g.chord,n:S.layers.map(l=>l.n),act:actMap(S,g.ev),cols:S.layers.map(l=>l.on&&!l.mute)});
+    LV.cycles.push({start:tAbs,len:rec.len,ci:rec.ci,scene:rec.scene,chord:g.chord,n:LV.show.layers.map(l=>l.n),act:actMap(LV.show,g.ev),cols:LV.show.layers.map(l=>l.on&&!l.mute)});
     if(LV.cycles.length>8)LV.cycles.shift();
-    rig.field.cycle(Math.max(now,tAbs),rec.len,S);
+    rig.field.cycle(Math.max(now,tAbs),rec.len,LV.show);
     for(const e of g.ev)LV.queue.push({e:e,t:LV.T0+e.t,len:rec.len})}
-  const E=effective(S);
+  const E=effective(LV.show);
   while(LV.queue.length&&LV.queue[0].t<now+AHEAD){
     const q=LV.queue.shift(),e=q.e;if(q.t<now-.03)continue;
-    const l=S.layers[e.li];if(!l||!rig.audible(S,e.li))continue;
+    const l=LV.show.layers[e.li];if(!l||!rig.audible(LV.show,e.li))continue;
     const f=degFreq(e.deg,l.oct,E.R,E.root);if(!(f>=20&&f<=16000))continue;
-    const endT=voice(c,rig.lb[e.li].in,q.t,f,e.dur,e.vel*.5,l,panOf(S,l,e.li,e,q.t,q.len));
+    const endT=voice(c,rig.lb[e.li].in,q.t,f,e.dur,e.vel*.5,l,panOf(LV.show,l,e.li,e,q.t,q.len));
     LV.notes++;LV.voices.push(endT);if(l.role==='melody')LV.noteLog.push({t:q.t,f:f})}
   if(LV.voices.length>200||guard>1)LV.voices=LV.voices.filter(x=>x>now)}
-function liveApply(){if(!LV.running||!LV.rig)return;const now=LV.ctx.currentTime,cur=currentCycle(now);applyAt(now,cur?cur.len:effective(S).len)}
+/* copia spectacolului: refăcută din editor + scenele deja parcurse; S nu e modificat de scene */
+function syncShow(){const n=cl(S),list=n.scenes.list;if(n.scenes.auto&&LV.sceneIdx>=0)for(let i=0;i<=LV.sceneIdx&&i<list.length;i++)if(list[i].on)applyPatch(n,scenePatch(list[i]));Object.keys(LV.show).forEach(k=>delete LV.show[k]);Object.assign(LV.show,n)}
+function liveApply(){if(!LV.running||!LV.rig)return;syncShow();const now=LV.ctx.currentTime,cur=currentCycle(now);applyAt(now,cur?cur.len:effective(LV.show).len)}
 function liveStop(fade){if(!LV.running)return;fade=fade==null?.4:fade;const c=LV.ctx,r=LV.rig;LV.running=false;clearInterval(LV.timer);clearTimeout(LV.endTimer);
   try{r.master.gain.cancelScheduledValues(c.currentTime);r.master.gain.setTargetAtTime(0,c.currentTime,Math.max(.03,fade/3));r.bed.stop(c.currentTime+fade+.6);r.field.stop(c.currentTime+fade+.6)}catch(e){}
   setTimeout(()=>{try{c.close()}catch(e){}},(fade+1.4)*1000);releaseWake();LV.cycles=[];if(typeof onLiveState==='function')onLiveState()}
@@ -737,7 +740,7 @@ function armShow(){let ms=Date.now()+350;
 function onPlay(){if(LV.running)liveStop(.6);else if(S.sync.on)armShow();else liveStart()}
 function onLiveState(){const b=$('bPlay');if(!b)return;b.textContent=LV.running?T('■ Oprește'):T('▶ Pornește');b.classList.toggle('stop',LV.running);b.classList.toggle('pri',!LV.running);
   const p=$('bPause');if(p)p.textContent=LV.paused?T('▶ Reia'):T('⏸ Pauză');if(p)p.disabled=!LV.running;const f=$('bFade');if(f)f.disabled=!LV.running;updateStatus()}
-function onSceneUI(j){if(!S)return;renderLayers();syncUI();document.querySelectorAll('.scene').forEach((e,i)=>e.classList.toggle('act',i===j))}
+function onSceneUI(j){if(!S)return;document.querySelectorAll('.scene').forEach((e,i)=>e.classList.toggle('act',i===j))}
 function buildBar(){const b=$('bar');b.innerHTML='';
   b.append(h('button',{class:'pri play',id:'bPlay',onclick:onPlay},T('▶ Pornește')),
     h('button',{id:'bPause','data-lv':2,disabled:true,onclick:livePause},T('⏸ Pauză')),
@@ -753,7 +756,7 @@ function updateStatus(){const el=$('status');if(!el||!S)return;let t;
   else{const now=LV.ctx.currentTime,st=now-LV.T0;
     if(st<0)t=Tf('Pornește în {0}…',fmtT(-st));
     else{const sc=(S.scenes.auto&&LV.sceneIdx>=0&&S.scenes.list[LV.sceneIdx])?S.scenes.list[LV.sceneIdx].name+' · ':'';
-      t=sc+Tf('timp {0}',fmtT(st))+(S.macro.dur>0?' / '+fmtT(S.macro.dur*60):'')+' · '+fmtHz(S.root)+(LV.curNote?' · '+fmtHz(LV.curNote.f)+' ('+noteName(LV.curNote.f)+')':'');
+      t=sc+Tf('timp {0}',fmtT(st))+(S.macro.dur>0?' / '+fmtT(S.macro.dur*60):'')+' · '+fmtHz(LV.show.root)+(LV.curNote?' · '+fmtHz(LV.curNote.f)+' ('+noteName(LV.curNote.f)+')':'');
       if(LV.paused)t+=' · '+T('în pauză')}}
   if(el.textContent!==t)el.textContent=t}
 /* ---- construirea tuturor panourilor ---- */
@@ -1038,7 +1041,7 @@ function drawRings(W,cur,ph,al,run){const cx=W/2,cy=W/2,Rm=W*.455,N=S.layers.len
   g2.globalAlpha=al*(run?.8:.35);g2.strokeStyle=ln;g2.lineWidth=2*DPR;g2.beginPath();g2.moveTo(cx,cy);g2.lineTo(cx+Rm*Math.cos(a),cy+Rm*Math.sin(a));g2.stroke();
   g2.globalAlpha=.35*al;g2.strokeStyle='#e8c36a';g2.lineWidth=4*DPR;g2.beginPath();g2.arc(cx,cy,Rm*1.0+W*.012,a-.45,a);g2.stroke();
   g2.globalAlpha=.9*al;g2.fillStyle='#e9ecf5';g2.textAlign='center';g2.font=Math.round(W*.034)+'px system-ui,sans-serif';
-  const cn=run?LV.curNote:null;g2.fillText(cn?fmtHz(cn.f):fmtHz(S.root),cx,cy-W*.004);g2.globalAlpha=.55*al;g2.font=Math.round(W*.024)+'px system-ui,sans-serif';
+  const cn=run?LV.curNote:null;g2.fillText(cn?fmtHz(cn.f):fmtHz(run?LV.show.root:S.root),cx,cy-W*.004);g2.globalAlpha=.55*al;g2.font=Math.round(W*.024)+'px system-ui,sans-serif';
   g2.fillText(cn?noteName(cn.f):(S.scenes.auto&&run&&LV.sceneIdx>=0&&S.scenes.list[LV.sceneIdx]?S.scenes.list[LV.sceneIdx].name:'1:1'),cx,cy+W*.034)}
 function drawLanes(W,cur,ph,al,run){const m=W*.07,x0=m,x1=W-m,N=S.layers.length,y0=m*1.2,hh=(W-2*y0)/N;
   g2.textAlign='left';g2.font=Math.round(W*.024)+'px system-ui,sans-serif';
